@@ -90,7 +90,7 @@ src/
 └── CommentServiceProvider.php
 ```
 
-This tree is a proposal, not a mandate. Create only directories and classes that are needed. Final names, namespaces, and signatures require approval (OD-001 and the relevant phase proposal).
+This tree is a proposal, not a mandate. Create only directories and classes that are needed. Final names, namespaces, and signatures require approval (OD-001 and the relevant phase proposal). Phase 01 creates only the minimal foundation files and no placeholder classes or speculative abstractions. The facade is introduced in Phase 06 and extended in Phase 09; Phase 01 creates no facade.
 
 ## Component responsibilities
 
@@ -112,7 +112,7 @@ This tree is a proposal, not a mandate. Create only directories and classes that
 - `Events/*`: lifecycle events following the Taxonomy event architecture.
 - `Exceptions/*`: configuration, domain, abuse, hierarchy, and operation exceptions.
 - `Support/ConfigValidator`: validates configuration during application boot.
-- `CommentServiceProvider`: config merge/publish, migrations registration, bindings, boot validation, and package bootstrapping. No listeners and no routes.
+- `CommentServiceProvider`: config merge/publish, migrations registration, bindings, boot validation, and package bootstrapping. No listeners and no routes. Phase 01 provides only minimal provider/config bootstrapping; later phases add their own registrations and domain validation.
 
 ## Dependency direction
 

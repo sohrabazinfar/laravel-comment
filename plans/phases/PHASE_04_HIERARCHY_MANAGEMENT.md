@@ -13,6 +13,7 @@ Phases 01–03 must be complete. Maximum-depth semantics (OD-005), deletion edge
 - Implement roots, ancestors, descendants, depth, and breadcrumbs.
 - Implement moving/reparenting and sibling/root reordering.
 - Prevent cycles and enforce configured maximum depth.
+- Add the hierarchy maximum-depth configuration key and validation introduced by this phase to the base configuration.
 - Implement `restrict`, `cascade`, and `promote` deletion policies.
 - Implement soft-delete, restore, and force-delete semantics transactionally.
 - Scope ordering to the commentable and parent.
@@ -37,7 +38,7 @@ Phases 01–03 must be complete. Maximum-depth semantics (OD-005), deletion edge
 - Moving appends when position is omitted and normalizes both old and new sibling groups, unless OD-017 specifies otherwise.
 - Reordering requires an exact permutation of the current sibling set.
 - Cycles are rejected when moving a comment under itself or a descendant.
-- Maximum depth is enforced on create and move, including subtree depth on move.
+- Maximum depth is enforced on create and move, including subtree depth on move. Add the approved maximum-depth configuration key and validation in this phase; Phase 01 does not define domain hierarchy configuration.
 - Creation and move reject soft-deleted parents; restore behavior with a trashed parent follows OD-017.
 - Deletion policies: `restrict` (default), `cascade`, `promote`. Exact handling of soft-deleted children follows OD-017.
 - Cascade soft delete soft-deletes active descendants; force delete removes the full subtree including trashed descendants per OD-017.
@@ -51,6 +52,7 @@ Phases 01–03 must be complete. Maximum-depth semantics (OD-005), deletion edge
 - [ ] Each comment has at most one parent.
 - [ ] Cycles are rejected.
 - [ ] Maximum depth is enforced on create and move.
+- [ ] Hierarchy maximum-depth configuration and validation are added in this phase.
 - [ ] Roots, children, ancestors, descendants, depth, and breadcrumbs return correct results and ordering.
 - [ ] Move and reorder preserve valid scoped positions and normalize sibling positions.
 - [ ] All three deletion policies behave as approved.

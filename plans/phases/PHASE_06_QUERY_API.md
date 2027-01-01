@@ -10,6 +10,7 @@ Phases 01–05 must be complete. Default query visibility (OD-012), text search 
 
 ## Scope
 - Implement `CommentBuilder` extending Eloquent's `Builder`.
+- Create the initial public facade and thin manager delegator exposing the query API. Phase 06 owns initial facade creation; Phase 09 extends the existing facade for management operations.
 - Implement text search.
 - Implement filters by status, author, commentable model/record, and parent.
 - Implement sorting by `created_at` and `updated_at`.
@@ -28,6 +29,7 @@ Phases 01–05 must be complete. Default query visibility (OD-012), text search 
 
 ## Detailed Requirements
 - `CommentBuilder` extends Eloquent's `Builder` so global scopes, soft deletes, pagination, and native Eloquent methods remain available.
+- Phase 06 creates the initial public facade and thin manager delegator for the query API. Do not create a second facade in later phases; Phase 09 extends the existing facade for management operations.
 - General queries are unordered unless the caller orders them.
 - Text search uses portable database queries with escaped wildcards and follows OD-013.
 - Filters must support status, author (registered and guest per approved identity model), commentable type and record, and parent (including roots when parent is `null`).
@@ -43,6 +45,7 @@ Phases 01–05 must be complete. Default query visibility (OD-012), text search 
 
 ## Acceptance Criteria
 - [ ] `CommentBuilder` extends Eloquent's `Builder` and native Eloquent methods work.
+- [ ] The initial public facade and thin manager delegator expose the query API entry point.
 - [ ] Text search matches plain-text content according to the approved semantics.
 - [ ] Filters by status, author, commentable model/record, and parent work.
 - [ ] Commentable and author filters work with Integer, UUID, and ULID keys.

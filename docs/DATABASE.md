@@ -175,7 +175,7 @@ Open deletion questions:
 - The schema must support Integer, UUID, and ULID primary keys for Commentable and Author models without relying on an integer-only polymorphic schema (D-036). The exact portable schema strategy must be evaluated and approved in Phase 02 (OD-010).
 - Do not require recursive CTEs, window functions, partial indexes, or engine-specific hierarchy extensions.
 - Do not use unsupported column/index features without a fallback.
-- The package migration is registered by the service provider; publishing/running behavior is defined in Phase 01/02 proposals.
+- The package migration is registered by the service provider; publishing/running behavior is defined in the Phase 02 proposal. Phase 01 creates no migrations.
 
 ## Database compatibility status
 

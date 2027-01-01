@@ -5,7 +5,7 @@ This file is the factual progress tracker. Update it only after actual repositor
 ## Overall
 
 - Current phase: None — planning and specification initialization only.
-- Overall status: Documentation structure and planning specifications are initialized and reviewed. Confirmed decisions D-036, D-037, and D-038 have been incorporated. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
+- Overall status: Documentation structure and planning specifications are initialized and reviewed. Confirmed decisions D-036 through D-043 have been incorporated. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
 - Last verified update: 2027-01-01
 
 ## Phase status
@@ -122,3 +122,41 @@ Verification notes:
 - The 11-phase roadmap and phase dependencies are unchanged.
 - Remaining technical implementation details are recorded as open decisions (OD-008, OD-009, OD-010, OD-016, OD-028) rather than confirmed decisions.
 - All phases remain `Not Started`.
+
+### 2027-01-01 — Phase 01 planning revision
+
+Status: `Complete` for documentation revision only. All implementation phases remain `Not Started`.
+
+Scope changes:
+
+- Phase 01 narrowed to package foundation only: package identity and Composer metadata, minimal service provider, base config file and publishing, minimal testing infrastructure, static analysis/code-style tooling, and basic bootstrapping/validation.
+- Complete domain configuration schemas and domain-specific boot-time validation are deferred to the phases that introduce those features (Phase 02, 03, 04, 05, 07).
+- Phase 01 explicitly excludes facades, domain contracts/resolvers, models, migrations, domain services, event infrastructure, event registries/listeners/provider listener registration, placeholder classes, and speculative abstractions.
+- Phase 06 owns initial facade creation and the public query entry point; Phase 09 extends the facade for management operations.
+- Phase 01 tooling requirements are separated from Phase 10 CI matrix requirements.
+- Confirmed constraints D-036, D-037, and D-038 are carried into Phase 01 as explicit implementation boundaries and acceptance checks.
+- Added decisions D-039 through D-043 and open decisions OD-029, OD-030, and OD-031.
+
+Files modified:
+
+- `docs/ARCHITECTURE.md`
+- `docs/PUBLIC_API.md`
+- `docs/DECISIONS.md`
+- `docs/DEVELOPMENT_STATUS.md`
+- `plans/phases/PHASE_01_FOUNDATION_AND_ARCHITECTURE.md`
+- `plans/phases/PHASE_02_DATABASE_AND_COMMENT_MODEL.md`
+- `plans/phases/PHASE_03_AUTHOR_AND_ELOQUENT_INTEGRATION.md`
+- `plans/phases/PHASE_04_HIERARCHY_MANAGEMENT.md`
+- `plans/phases/PHASE_06_QUERY_API.md`
+- `plans/phases/PHASE_07_ABUSE_PROTECTION.md`
+- `plans/phases/PHASE_09_MANAGEMENT_API.md`
+
+Commands executed: repository/document inspection only.
+
+Verification notes:
+
+- Documentation and planning changes only.
+- No PHP code, migrations, tests, or runtime implementations were created or modified.
+- The 11-phase roadmap and phase dependencies are unchanged.
+- All phases remain `Not Started`.
+- Open decisions still requiring approval include OD-001, OD-002, OD-029, OD-030, and the domain config decisions deferred to their feature phases.

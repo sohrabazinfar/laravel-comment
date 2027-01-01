@@ -44,6 +44,11 @@ This file records decisions already approved. Do not ask the user to reconfirm t
 | D-036 | The package must support Integer, UUID, and ULID primary keys for both Commentable and Author models. It must not rely on an integer-only polymorphic schema. The exact database schema and compatibility strategy are evaluated and implemented in the relevant phases. |
 | D-037 | The package must support secure guest comment ownership. The host application is responsible for generating and managing a secure, persistent guest identifier. The package must provide an integration mechanism to receive and use this identifier. |
 | D-038 | The host application is responsible for storing whether comments are open or closed for each Commentable record. The package must provide an extensible contract or resolver to check comment availability. The package must not introduce a dedicated settings table for this purpose. |
+| D-039 | Phase 01 focuses exclusively on package foundation: package identity and Composer metadata, minimal service provider, base configuration and publishing, minimal testing infrastructure, static analysis and code-style tooling, and basic bootstrapping/validation. Complete domain configuration schemas and domain-specific boot-time validation are deferred to the phases that introduce those features. |
+| D-040 | Phase 01 must not create facades, domain contracts or resolvers, models, migrations, domain services, event classes, custom event infrastructure, event registries, package listeners, provider listener registration, placeholder classes, or speculative abstractions. Future contracts and resolvers must use Laravel's container where appropriate; no custom plugin or extension registry is introduced. |
+| D-041 | Phase 06 owns initial creation of the public facade and query entry point. Phase 09 extends the existing facade for management operations. Phase 01 creates no facade. |
+| D-042 | Composer metadata must include the approved package identity, description, license, PSR-4 autoloading, Laravel provider discovery, PHP/Laravel constraints, runtime dependency strategy, development dependencies, and Composer scripts, and must pass `composer validate --strict`. The license value and exact compatibility/dependency choices remain open (OD-029, OD-002, OD-030). |
+| D-043 | Phase 01 owns foundation tooling and bootstrapping. Phase 10 owns the CI database matrix and cross-engine compatibility verification. Phase 01 tooling requirements are separated from Phase 10 CI matrix requirements. |
 
 ## Proposed implementation details (pending approval)
 
@@ -51,8 +56,8 @@ These are proposals for how to satisfy confirmed decisions. They are not approve
 
 | ID | Proposal |
 |---|---|
-| P-001 | Package identity follows the reference conventions: Composer name `sohrabazinfar/laravel-comment`, namespace `SohrabAzinfar\Comment`, service provider `CommentServiceProvider`, config file `comment.php`, facade `SohrabAzinfar\Comment\Facades\Comment`. Pending OD-001. |
-| P-002 | Platform baseline follows the reference: PHP 8.4+, Laravel 13+, Pest, PHPStan/Larastan, Laravel Pint, and official database targets MySQL, MariaDB, PostgreSQL, and SQLite. Pending OD-002. |
+| P-001 | Package identity follows the reference conventions: Composer name `sohrabazinfar/laravel-comment`, namespace `SohrabAzinfar\Comment`, service provider `CommentServiceProvider`, config file `comment.php`, facade `SohrabAzinfar\Comment\Facades\Comment`. License value pending OD-029. Pending OD-001. |
+| P-002 | Platform baseline follows the reference: PHP 8.4+, Laravel 13+, Pest, PHPStan/Larastan, Laravel Pint, and official database targets MySQL, MariaDB, PostgreSQL, and SQLite. Phase 01 requires the platform/tooling subset; Phase 10 CI matrix engine versions are tracked separately (OD-031). Pending OD-002 and OD-030. |
 | P-003 | Use a pragmatic service-oriented architecture with a fixed internal `Comment` model, `CommentBuilder`, focused services, events, exceptions, and a status enum. No Clean Architecture or DDD layers. |
 | P-004 | Proposed `comments` schema in `docs/DATABASE.md`: polymorphic commentable and author columns supporting Integer/UUID/ULID keys, nullable guest fields including guest ownership identifier storage, `parent_id`, plain-text `content`, `status`, `position`, `edited_at`, optional IP/User-Agent columns, timestamps, and soft deletes. Pending OD-003, OD-005, OD-007, OD-008, OD-010, OD-016, OD-017, OD-021, OD-026. |
 | P-005 | Proposed event list: vetoable `CommentCreating`, `CommentUpdating`, `CommentDeleting`; after-commit `CommentCreated`, `CommentUpdated`, `CommentDeleted`, `ParentChanged`, `StatusChanged`, `Reordered`. Pending OD-018. |
@@ -64,6 +69,7 @@ These are proposals for how to satisfy confirmed decisions. They are not approve
 | P-011 | Proposed query API: `CommentBuilder` extends Eloquent's `Builder`; general queries are unordered unless ordered; tree helpers reuse the hierarchy service; text search uses portable SQL; no external search engine. Pending OD-012 through OD-015. |
 | P-012 | Proposed IP/User-Agent capture accepts explicit values supplied by the host/controller rather than assuming an HTTP layer in the package. Pending OD-020. |
 | P-013 | No cache layer in version one. Query performance relies on indexes and portable queries. |
+| P-014 | Proposed Composer runtime dependency approach: require only the needed `illuminate/*` components rather than `laravel/framework`; exact component list and constraints pending OD-030. |
 
 ## Open decisions
 
@@ -71,12 +77,12 @@ These decisions are missing from the confirmed requirements and must be resolved
 
 | ID | Open decision | Relevant phase | Options / notes |
 |---|---|---|---|
-| OD-001 | Package identity: Composer name, namespace, config filename, provider name, facade name. | 01 | Proposed in P-001 following the reference package. Needs explicit approval. |
-| OD-002 | Platform baseline: PHP/Laravel versions, test/static-analysis tools and PHPStan level, official database engines, CI matrix versions. | 01, 10 | Proposed in P-002 following the reference package. |
-| OD-003 | Default initial status when `initial_status` is not configured. | 02, 05 | Likely `pending`, but not confirmed. Also confirm whether an explicit initial status can be supplied per create call. |
-| OD-004 | Default minimum and maximum content length; behavior when maximum is `0` or omitted. | 01, 02 | Must be validated at boot. |
-| OD-005 | Maximum-depth semantics and default: whether roots are depth `0` and whether max depth is a depth value or a number of reply levels; whether unlimited is representable. | 01, 04 | Reference uses root depth `0`. Default value not confirmed. |
-| OD-006 | Defaults for guest commenting enabled/disabled and IP/User-Agent collection enabled/disabled. | 01, 03 | Must be explicit in config and validated. |
+| OD-001 | Package identity: Composer name, namespace, config filename, config publish tag, provider name, facade name reservation. | 01 | Proposed in P-001 following the reference package. Needs explicit approval. |
+| OD-002 | Phase 01 platform and tooling baseline: PHP/Laravel version constraints, Pest/Testbench/PHPStan/Larastan/Pint versions, and PHPStan level. | 01 | Proposed in P-002 following the reference package. Phase 10 CI matrix engine versions are tracked separately in OD-031. |
+| OD-003 | Default initial status when `initial_status` is not configured. | 02, 05 | Likely `pending`, but not confirmed. Also confirm whether an explicit initial status can be supplied per create call. Domain config/validation is introduced in Phase 02/05, not Phase 01. |
+| OD-004 | Default minimum and maximum content length; behavior when maximum is `0` or omitted. | 02 | Must be validated when the comment-domain configuration is introduced in Phase 02; not required in Phase 01. |
+| OD-005 | Maximum-depth semantics and default: whether roots are depth `0` and whether max depth is a depth value or a number of reply levels; whether unlimited is representable. | 04 | Reference uses root depth `0`. Default value not confirmed. Domain config/validation is introduced in Phase 04, not Phase 01. |
+| OD-006 | Defaults for guest commenting enabled/disabled and IP/User-Agent collection enabled/disabled. | 03 | Must be explicit in config and validated when author/guest configuration is introduced in Phase 03; not required in Phase 01. |
 | OD-007 | Author model configuration and name resolution: single vs multiple author models, allowlist or contract, how current name is resolved, how author is passed on create, whether mixed author/guest input is rejected, behavior for soft-deleted author accounts. | 03 | Proposed contract in P-008. |
 | OD-008 | Guest ownership and author-owned operation integration details: exact guest identifier format/storage, how the host supplies and updates it, how the package validates ownership, the integration contract/resolver shape, and whether package methods enforce ownership or expose status-gated helpers. | 03, 05 | Secure guest ownership is confirmed (D-037): host generates/manages a secure persistent identifier; package provides an integration mechanism to receive/use it. Technical integration details remain open. |
 | OD-009 | Availability integration details: exact contract vs resolver shape, default behavior when no resolver/contract is configured, and how availability is checked for replies and management operations. | 03, 05 | Host-owned storage, extensible contract/resolver, and no dedicated settings table are confirmed (D-038). Technical shape remains open. |
@@ -99,6 +105,9 @@ These decisions are missing from the confirmed requirements and must be resolved
 | OD-026 | Commentable record deletion behavior: leave orphaned comments, require host cleanup, provide package cleanup API, or integrate with host model events. | 02–04 | Not specified in confirmed requirements. Polymorphic relations have no FK to commentable. |
 | OD-027 | Bulk operations: whether bulk create/update/delete/restore/moderate operations are out of version one or part of the management API. | 09 | Roadmap has no bulk phase; do not add them without approval. |
 | OD-028 | Whether comment availability is required to be enforced for replies as well as top-level comments, and whether closing affects management/author operations. | 03, 05 | Existing comments remain visible and manageable when closed. |
+| OD-029 | Package license and complete Composer metadata (license value, author, homepage, support links if required). | 01 | Must be resolved before Phase 01 implementation so `composer validate --strict` can pass. |
+| OD-030 | Composer runtime dependency strategy: `illuminate/*` components versus `laravel/framework`, exact runtime component list, and compatible version constraints. | 01 | Proposed in P-014. Must be resolved before Phase 01 implementation. |
+| OD-031 | Phase 10 CI matrix engine versions and CI job layout for MySQL, MariaDB, PostgreSQL, and SQLite. | 10 | Separate from Phase 01 platform/tooling baseline (OD-002). |
 
 ## Architectural review findings
 
@@ -141,6 +150,15 @@ These decisions are missing from the confirmed requirements and must be resolved
 - Mixed Integer, UUID, and ULID polymorphic keys require a portable schema and index strategy; the exact strategy is unresolved.
 - Guest ownership depends on the host reliably generating, persisting, and supplying a secure guest identifier; the package integration API and storage are unresolved.
 - No bulk operations phase exists; adding bulk APIs later would require explicit scope approval.
+
+### Phase ownership clarifications
+
+- Phase 01 owns package foundation, Composer metadata, minimal provider/config bootstrapping, base testing infrastructure, and static analysis/code-style tooling. It does not own domain configuration schemas or domain-specific validation.
+- Phase 02/03/04/05/07 introduce their own domain configuration keys and validation as their features are implemented.
+- Phase 06 owns initial facade creation and the public query entry point; Phase 09 extends the facade for management operations.
+- Phase 08 owns lifecycle events and transaction/event semantics; Phase 01 creates no event infrastructure.
+- Phase 10 owns the CI database matrix and cross-engine compatibility verification; Phase 01 does not add the CI matrix.
+- Phase 11 owns complete documentation, public API review, and release readiness.
 
 ### Host versus package responsibilities
 

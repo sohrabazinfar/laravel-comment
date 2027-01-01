@@ -14,7 +14,7 @@ Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/gu
 - Implement configurable reply limits.
 - Implement the CAPTCHA contract/driver integration with no mandatory external service.
 - Hook abuse checks into the comment creation path.
-- Validate abuse-protection configuration at boot.
+- Add the abuse-protection configuration keys and validation introduced by this phase to the base configuration.
 - Add tests for limits, duplicate prevention, reply limits, and CAPTCHA behavior.
 
 ## Out of Scope
@@ -34,7 +34,7 @@ Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/gu
 - CAPTCHA invocation point, input, and failure behavior follow OD-016. Failure must raise a clear domain exception and prevent persistence.
 - Abuse checks apply to comment creation (and reply creation where applicable) as approved. Management or author-owned operations behavior follows OD-016.
 - Soft-deleted comments count toward limits only if approved in OD-016.
-- Configuration must be validated at boot with clear exceptions.
+- Configuration must be validated when the abuse-protection configuration is introduced in this phase with clear exceptions. Phase 01 does not define domain abuse configuration.
 - Abuse checks must not be bypassed by normal package creation paths.
 - No authentication or authorization logic is implemented.
 
@@ -45,7 +45,8 @@ Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/gu
 - [ ] Reply limits are enforced according to the approved definition.
 - [ ] CAPTCHA driver is invoked when configured; verification failure blocks persistence with a clear exception.
 - [ ] No mandatory external CAPTCHA service or dependency is required.
-- [ ] Invalid abuse-protection configuration raises a clear configuration exception at boot.
+- [ ] Invalid abuse-protection configuration raises a clear configuration exception when introduced in this phase.
+- [ ] Abuse-protection configuration keys and validation are added in this phase.
 - [ ] Pest tests cover rate limits, duplicate prevention, reply limits, CAPTCHA success/failure, and config validation.
 - [ ] No auth, UI, notifications, events, management API, or excluded features were added.
 - [ ] `docs/DEVELOPMENT_STATUS.md` is updated factually with actual results.

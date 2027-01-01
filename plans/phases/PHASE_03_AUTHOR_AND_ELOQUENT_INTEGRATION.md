@@ -6,7 +6,7 @@ Deliver author integration, polymorphic commentable relationships, and opening/c
 ## Prerequisites
 Read `AI_GUIDE.md`, `docs/SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/PUBLIC_API.md`, `docs/DECISIONS.md`, and `plans/ROADMAP.md`.
 
-Phases 01–02 must be complete. Author configuration and name resolution (OD-007), guest ownership identifier integration details (OD-008; secure host-managed guest ownership confirmed by D-037), availability contract/resolver shape (OD-009; host-owned storage and no settings table confirmed by D-038), IP/User-Agent capture (OD-020), and commentable integration (OD-022) must be approved before implementation.
+Phases 01–02 must be complete. Author configuration and name resolution (OD-007), guest commenting and IP/User-Agent defaults (OD-006), guest ownership identifier integration details (OD-008; secure host-managed guest ownership confirmed by D-037), availability contract/resolver shape (OD-009; host-owned storage and no settings table confirmed by D-038), IP/User-Agent capture (OD-020), and commentable integration (OD-022) must be approved before implementation.
 
 ## Scope
 - Implement author integration for registered users, guests, and configurable author models.
@@ -18,6 +18,7 @@ Phases 01–02 must be complete. Author configuration and name resolution (OD-00
 - Implement optional/required commentable contract/trait per OD-022.
 - Implement availability checks through an extensible contract or resolver per OD-009; the host stores open/closed state and no settings table is introduced.
 - Implement optional IP and User-Agent collection configuration.
+- Add the author/guest/IP/User-Agent/availability integration configuration keys and validation introduced by this phase to the base configuration.
 - Add tests for authorship, guest ownership, commentable relations, availability, and author deletion resilience.
 
 ## Out of Scope
@@ -44,6 +45,7 @@ Phases 01–02 must be complete. Author configuration and name resolution (OD-00
 - Existing comments remain visible and manageable when commenting is closed.
 - Closing must prevent new comments according to the approved decision (including whether replies are blocked).
 - IP and User-Agent collection must be optional and configurable; capture source follows OD-020.
+- Phase 01 provides only the base config file and publishing mechanism; Phase 03 owns the author/guest/IP/User-Agent/availability integration config keys and their validation.
 - No authentication or authorization logic may be implemented in the package.
 
 ## Acceptance Criteria
@@ -58,6 +60,7 @@ Phases 01–02 must be complete. Author configuration and name resolution (OD-00
 - [ ] Availability checks use the approved contract/resolver; closed commentables reject new comments while existing comments remain visible and manageable.
 - [ ] No dedicated settings table for comment availability exists.
 - [ ] IP and User-Agent collection respects configuration and approved capture source.
+- [ ] Author/guest/IP/User-Agent/availability integration configuration keys and validation are added in this phase.
 - [ ] Pest tests cover authorship, guest ownership, commentable relations, availability, and author deletion.
 - [ ] No authentication, authorization, hierarchy, lifecycle, query builder, abuse, events, or management functionality was added.
 - [ ] `docs/DEVELOPMENT_STATUS.md` is updated factually with actual results.

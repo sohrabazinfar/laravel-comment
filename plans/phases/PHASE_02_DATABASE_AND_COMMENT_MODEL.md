@@ -19,6 +19,7 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - Implement optional IP/User-Agent columns and `edited_at`.
 - Implement basic persistence service operations: create, find, findOrFail, update.
 - Implement content length validation and configurable initial status.
+- Add the comment-domain configuration keys and validation introduced by this phase (initial status, content length bounds) to the base configuration.
 - Register package migrations through the service provider.
 - Add migration, model, and basic persistence tests.
 
@@ -36,8 +37,9 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - The `comments` table must include the approved columns from `docs/DATABASE.md`, with portable types, indexes, and a nullable self-referencing `parent_id` foreign key with `restrictOnDelete`.
 - Content is plain text; no HTML or Markdown storage.
 - Statuses must be exactly `pending`, `approved`, `rejected`, `spam`, `hidden`; invalid statuses are rejected.
-- The initial status must come from configuration and be validated.
-- Content minimum and maximum length must be configurable and validated on create and update.
+- The initial status must come from configuration and be validated. Add the approved initial-status configuration key and validation in this phase.
+- Content minimum and maximum length must be configurable and validated on create and update. Add the approved content-length configuration keys and validation in this phase.
+- Phase 01 provides only the base config file and publishing mechanism; Phase 02 owns these comment-domain config keys and their validation.
 - Guest name is required when the comment is a guest comment; guest email is optional; no email verification.
 - Registered author fields are nullable polymorphic columns; no foreign key to an author table.
 - `commentable_id` and `author_id` must support Integer, UUID, and ULID keys. Do not use an integer-only polymorphic schema; the exact column/index strategy follows the approved OD-010 decision.
@@ -60,6 +62,7 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - [ ] Guest ownership identifier storage/integration is implemented per the approved OD-008 decision.
 - [ ] Optional IP/User-Agent columns are nullable and not populated when collection is disabled.
 - [ ] Basic create/find/update operations validate content length and apply the configured initial status.
+- [ ] Comment-domain configuration keys and validation for initial status and content length are added in this phase.
 - [ ] Pest tests cover migration, model, enum, soft deletes, and basic persistence.
 - [ ] No hierarchy, lifecycle moderation, query builder, abuse, events, or management functionality was added.
 - [ ] `docs/DEVELOPMENT_STATUS.md` is updated factually with actual results.
