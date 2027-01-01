@@ -90,7 +90,7 @@ src/
 └── CommentServiceProvider.php
 ```
 
-This tree is a proposal, not a mandate. Create only directories and classes that are needed. Final names, namespaces, and signatures require approval (OD-001 and the relevant phase proposal). Phase 01 creates only the minimal foundation files and no placeholder classes or speculative abstractions. The facade is introduced in Phase 06 and extended in Phase 09; Phase 01 creates no facade.
+This tree is a proposal, not a mandate. Create only directories and classes that are needed. Final names, namespaces, and signatures require approval (OD-001 and the relevant phase proposal). Phase 01 creates only the minimal foundation files and no placeholder classes or speculative abstractions. The public Facade and lightweight Manager are part of the Phase 01 foundation (D-044); Phase 06 extends them with the query API and Phase 09 extends them with management operations.
 
 ## Component responsibilities
 
@@ -107,7 +107,7 @@ This tree is a proposal, not a mandate. Create only directories and classes that
 - `Services/CommentDeletionService`: deletion policies `restrict`, `cascade`, and `promote`; soft delete, restore, and force delete.
 - `Services/CommentQueryService`: query entry points and builder coordination; no duplicated traversal engine.
 - `Services/CommentAbuseService`: rate limits, duplicate prevention, reply limits, and CAPTCHA invocation.
-- `Services/CommentManager`: thin facade delegator with no domain logic.
+- `Services/CommentManager`: thin facade delegator with no domain logic. Created in Phase 01; extended by later phases.
 - `Builders/CommentBuilder`: extends Eloquent's `Builder` so global scopes, soft deletes, pagination, and native Eloquent methods remain available.
 - `Events/*`: lifecycle events following the Taxonomy event architecture.
 - `Exceptions/*`: configuration, domain, abuse, hierarchy, and operation exceptions.

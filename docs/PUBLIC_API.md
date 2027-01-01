@@ -4,7 +4,7 @@
 
 ## Entry points (proposed)
 
-- Facade: `SohrabAzinfar\Comment\Facades\Comment` (name/namespace pending OD-001). Phase 06 owns initial facade creation and the public query entry point; Phase 09 extends the facade for management operations. Phase 01 creates no facade.
+- Facade: `SohrabAzinfar\Comment\Facades\Comment` (name/namespace pending OD-001). The Facade and lightweight Manager are part of the Phase 01 foundation (D-044); Phase 06 extends them with the query API and Phase 09 extends them with management operations.
 - Trait: `SohrabAzinfar\Comment\Concerns\HasComments` for commentable models.
 - Contract: `SohrabAzinfar\Comment\Contracts\Commentable` (optional/mandatory status pending OD-022), including or paired with an extensible availability contract/resolver (exact shape pending OD-009).
 - Author contract: `SohrabAzinfar\Comment\Contracts\CommentAuthor` (pending OD-007).

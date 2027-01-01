@@ -2,8 +2,8 @@
 
 A standalone Laravel Core package for polymorphic, plain-text comments on any Eloquent model, with nested replies, moderation, configurable authorship, abuse protection, a query API, and lifecycle events.
 
-> **Status: planning and specification initialized.**
-> This repository currently contains documentation only. No PHP source files, migrations, tests, Composer runtime configuration, or releases exist yet. No phase has been implemented. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+> **Status: Phase 01 foundation implemented.**
+> The package foundation, Composer metadata, minimal service provider, base configuration, public Facade and lightweight Manager, Pest/Testbench test harness, and Pint/PHPStan tooling exist. No comment models, migrations, domain operations, or later phases have been implemented. See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Planned capabilities
 
@@ -41,7 +41,7 @@ Reactions, likes, or dislikes; reports or reporting; media and attachments; meta
 
 ## Proposed package identity
 
-Package identity, namespace, config filename, provider name, facade name, and platform baseline are proposed in [docs/DECISIONS.md](docs/DECISIONS.md) and require approval before implementation. They follow the conventions of the reference package but are not confirmed decisions.
+Package identity, namespace, config filename, provider name, facade name, platform baseline, license, and dependency strategy are implemented provisionally in Phase 01 and remain subject to approval in [docs/DECISIONS.md](docs/DECISIONS.md). They follow the conventions of the reference package but are not fully confirmed decisions.
 
 ## Documentation
 
@@ -60,4 +60,4 @@ Work proceeds one approved phase at a time. Every phase requires a planning-only
 
 ## License
 
-To be confirmed before release. No release has been published.
+MIT is provisionally declared in `composer.json` for Phase 01 Composer validation and requires explicit approval (OD-029). No release has been published.

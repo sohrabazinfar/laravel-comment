@@ -4,15 +4,15 @@ This file is the factual progress tracker. Update it only after actual repositor
 
 ## Overall
 
-- Current phase: None — planning and specification initialization only.
-- Overall status: Documentation structure and planning specifications are initialized and reviewed. Confirmed decisions D-036 through D-043 have been incorporated. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
+- Current phase: Phase 01 — Foundation & Architecture (implemented; pending user acceptance)
+- Overall status: Phase 01 foundation is implemented: Composer metadata, minimal service provider, base configuration, public Facade and lightweight Manager, Pest/Testbench harness, and Pint/PHPStan tooling. No comment models, migrations, domain operations, or later phases exist. Provisional package identity, license, and dependency assumptions require approval. No release exists.
 - Last verified update: 2027-01-01
 
 ## Phase status
 
 | Phase | Status | Verification |
 |---|---|---|
-| 01 Foundation & Architecture | Not Started | Not started — planning only |
+| 01 Foundation & Architecture | Complete | 7 Pest tests passed (13 assertions); Pint passed; PHPStan level 6 passed; Composer valid; provisional decisions pending approval |
 | 02 Database & Comment Model | Not Started | Not started — planning only |
 | 03 Author & Eloquent Integration | Not Started | Not started — planning only |
 | 04 Hierarchy Management | Not Started | Not started — planning only |
@@ -160,3 +160,63 @@ Verification notes:
 - The 11-phase roadmap and phase dependencies are unchanged.
 - All phases remain `Not Started`.
 - Open decisions still requiring approval include OD-001, OD-002, OD-029, OD-030, and the domain config decisions deferred to their feature phases.
+
+### 2027-01-01 — Phase 01 Foundation & Architecture implementation
+
+Status: `Complete` for implementation; pending user acceptance and confirmation of provisional decisions.
+
+Files created:
+
+- `.gitignore`
+- `composer.json`
+- `config/comment.php`
+- `phpunit.xml`
+- `pint.json`
+- `phpstan.neon.dist`
+- `src/CommentServiceProvider.php`
+- `src/Exceptions/InvalidConfigurationException.php`
+- `src/Facades/Comment.php`
+- `src/Services/CommentManager.php`
+- `src/Support/ConfigValidator.php`
+- `tests/Pest.php`
+- `tests/TestCase.php`
+- `tests/Feature/FacadeTest.php`
+- `tests/Feature/ServiceProviderTest.php`
+- `tests/Unit/ConfigValidatorTest.php`
+
+Files modified:
+
+- `README.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DECISIONS.md`
+- `docs/DEVELOPMENT_STATUS.md`
+- `docs/PUBLIC_API.md`
+- `plans/phases/PHASE_01_FOUNDATION_AND_ARCHITECTURE.md`
+- `plans/phases/PHASE_06_QUERY_API.md`
+- `plans/phases/PHASE_09_MANAGEMENT_API.md`
+
+Commands executed and actual results:
+
+- `composer validate --strict --no-interaction` → `./composer.json is valid`.
+- `composer install --no-interaction` → completed; dependencies installed and autoload generated.
+- `vendor/bin/pest` → 7 passed (13 assertions).
+- `vendor/bin/pint --test` → passed.
+- `vendor/bin/phpstan analyse --no-progress` → `[OK] No errors` at level 6.
+
+Verification notes:
+
+- Composer package discovery metadata points to `SohrabAzinfar\Comment\CommentServiceProvider`.
+- Configuration is merged under `comment` and the `comment-config` publish mapping resolves to `config/comment.php`.
+- The Facade resolves `CommentManager` through Laravel's container; the Manager is registered as a singleton.
+- Foundation-level validation rejects non-array configuration with `InvalidConfigurationException`.
+- No models, migrations, domain services, domain contracts/resolvers, events, listeners, routes, controllers, auth, or UI were created.
+- No `laravel-taxonomy` dependency exists.
+- No integer-only polymorphic assumptions, guest identifier generation, or availability settings table were introduced.
+
+Known limitations:
+
+- Provisional assumptions pending approval: package identity (OD-001), platform/tooling baseline (OD-002), license MIT (OD-029), runtime dependency strategy `illuminate/contracts` + `illuminate/support` (OD-030).
+- No domain configuration schema or domain validation exists yet; those are deferred to later phases.
+- No CI database matrix exists; Phase 10 owns it.
+- `vendor/` and `composer.lock` are generated locally and ignored.
+- No commit was created.

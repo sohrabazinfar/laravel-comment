@@ -45,10 +45,11 @@ This file records decisions already approved. Do not ask the user to reconfirm t
 | D-037 | The package must support secure guest comment ownership. The host application is responsible for generating and managing a secure, persistent guest identifier. The package must provide an integration mechanism to receive and use this identifier. |
 | D-038 | The host application is responsible for storing whether comments are open or closed for each Commentable record. The package must provide an extensible contract or resolver to check comment availability. The package must not introduce a dedicated settings table for this purpose. |
 | D-039 | Phase 01 focuses exclusively on package foundation: package identity and Composer metadata, minimal service provider, base configuration and publishing, minimal testing infrastructure, static analysis and code-style tooling, and basic bootstrapping/validation. Complete domain configuration schemas and domain-specific boot-time validation are deferred to the phases that introduce those features. |
-| D-040 | Phase 01 must not create facades, domain contracts or resolvers, models, migrations, domain services, event classes, custom event infrastructure, event registries, package listeners, provider listener registration, placeholder classes, or speculative abstractions. Future contracts and resolvers must use Laravel's container where appropriate; no custom plugin or extension registry is introduced. |
-| D-041 | Phase 06 owns initial creation of the public facade and query entry point. Phase 09 extends the existing facade for management operations. Phase 01 creates no facade. |
+| D-040 | Phase 01 must not create domain contracts or resolvers, models, migrations, domain services, event classes, custom event infrastructure, event registries, package listeners, provider listener registration, placeholder classes, or speculative abstractions. The public Facade and lightweight Manager are created in Phase 01 per D-044. Future contracts and resolvers must use Laravel's container where appropriate; no custom plugin or extension registry is introduced. |
+| D-041 | Superseded by D-044. Phase 06 owns initial creation of the public facade and query entry point. Phase 09 extends the existing facade for management operations. Phase 01 creates no facade. |
 | D-042 | Composer metadata must include the approved package identity, description, license, PSR-4 autoloading, Laravel provider discovery, PHP/Laravel constraints, runtime dependency strategy, development dependencies, and Composer scripts, and must pass `composer validate --strict`. The license value and exact compatibility/dependency choices remain open (OD-029, OD-002, OD-030). |
 | D-043 | Phase 01 owns foundation tooling and bootstrapping. Phase 10 owns the CI database matrix and cross-engine compatibility verification. Phase 01 tooling requirements are separated from Phase 10 CI matrix requirements. |
+| D-044 | The public Facade and lightweight Manager are part of the package foundation (Phase 01), following the general `laravel-taxonomy` architecture: a Facade entry point, a lightweight Manager delegator, and Laravel-native services for domain operations. Phase 06 extends the existing facade/manager with the query API; Phase 09 extends it with management operations. Supersedes D-041. |
 
 ## Proposed implementation details (pending approval)
 
@@ -151,11 +152,21 @@ These decisions are missing from the confirmed requirements and must be resolved
 - Guest ownership depends on the host reliably generating, persisting, and supplying a secure guest identifier; the package integration API and storage are unresolved.
 - No bulk operations phase exists; adding bulk APIs later would require explicit scope approval.
 
+### Phase 01 provisional implementation assumptions (pending approval)
+
+Phase 01 implementation used the following proposed values because the corresponding open decisions were not yet approved. They are implementation assumptions, not silently approved decisions, and require explicit confirmation:
+
+- Package identity (OD-001) follows P-001: Composer name `sohrabazinfar/laravel-comment`, namespace `SohrabAzinfar\Comment`, config file `comment.php`, publish tag `comment-config`, provider `CommentServiceProvider`, facade `SohrabAzinfar\Comment\Facades\Comment`.
+- Platform/tooling baseline (OD-002) follows P-002: PHP `^8.4`, Illuminate `^13.0`, Pest `^5.3`, Orchestra Testbench `^11.3`, Larastan `^3.15`, Laravel Pint `^1.32`, PHPStan level 6.
+- Runtime dependency strategy (OD-030) follows P-014: `illuminate/contracts` and `illuminate/support` only in Phase 01; no `laravel/framework` runtime dependency.
+- License (OD-029) is provisionally set to MIT in `composer.json` so `composer validate --strict` can pass. The license value requires explicit approval.
+- Phase 10 CI matrix versions (OD-031) were not implemented in Phase 01.
+
 ### Phase ownership clarifications
 
-- Phase 01 owns package foundation, Composer metadata, minimal provider/config bootstrapping, base testing infrastructure, and static analysis/code-style tooling. It does not own domain configuration schemas or domain-specific validation.
+- Phase 01 owns package foundation, Composer metadata, minimal provider/config bootstrapping, the public Facade and lightweight Manager, base testing infrastructure, and static analysis/code-style tooling. It does not own domain configuration schemas or domain-specific validation.
 - Phase 02/03/04/05/07 introduce their own domain configuration keys and validation as their features are implemented.
-- Phase 06 owns initial facade creation and the public query entry point; Phase 09 extends the facade for management operations.
+- Phase 06 extends the existing facade/manager with the public query API; Phase 09 extends it with management operations.
 - Phase 08 owns lifecycle events and transaction/event semantics; Phase 01 creates no event infrastructure.
 - Phase 10 owns the CI database matrix and cross-engine compatibility verification; Phase 01 does not add the CI matrix.
 - Phase 11 owns complete documentation, public API review, and release readiness.

@@ -1,0 +1,59 @@
+{
+    "name": "sohrabazinfar/laravel-comment",
+    "description": "A standalone Laravel package for polymorphic, plain-text comments with nested replies, moderation, authorship, abuse protection, queries, and lifecycle events.",
+    "keywords": [
+        "laravel",
+        "comment",
+        "comments",
+        "replies",
+        "moderation"
+    ],
+    "license": "MIT",
+    "homepage": "https://github.com/sohrabazinfar/laravel-comment",
+    "support": {
+        "issues": "https://github.com/sohrabazinfar/laravel-comment/issues",
+        "source": "https://github.com/sohrabazinfar/laravel-comment"
+    },
+    "require": {
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.15",
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "SohrabAzinfar\\Comment\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SohrabAzinfar\\Comment\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "SohrabAzinfar\\Comment\\CommentServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "format": "pint",
+        "analyse": "phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

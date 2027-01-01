@@ -13,7 +13,7 @@ Phases 01–08 must be complete. Management API details (OD-019) and bulk-operat
 - Implement listing of deleted comments.
 - Implement counting comments by status.
 - Implement management of hierarchy and replies through existing hierarchy/deletion services.
-- Extend the existing facade/manager created in Phase 06 with management operations; do not create a second facade or duplicate entry point.
+- Extend the existing facade/manager created in Phase 01 and extended in Phase 06 with management operations; do not create a second facade or duplicate entry point.
 - Add tests for management listing, deletion listing, restoration, force deletion, status counts, moderation, and hierarchy management.
 
 ## Out of Scope
@@ -25,7 +25,7 @@ Phases 01–08 must be complete. Management API details (OD-019) and bulk-operat
 - No changes to author-owned rules or lifecycle semantics beyond composing existing services.
 
 ## Detailed Requirements
-- Management operations must be exposed through the existing facade/manager created in Phase 06. Do not create a second facade or duplicate public entry point.
+- Management operations must be exposed through the existing facade/manager created in Phase 01 and extended in Phase 06. Do not create a second facade or duplicate public entry point.
 - Management listing must support filters by status, author, commentable model/record, parent, and text search, plus pagination, using the Phase 06 query API. Commentable and author filters must support Integer, UUID, and ULID keys (D-036).
 - Deleted comments must be listable using `withTrashed()`/`onlyTrashed()` behavior.
 - Status counts must be accurate and scoped according to OD-019.
@@ -38,7 +38,7 @@ Phases 01–08 must be complete. Management API details (OD-019) and bulk-operat
 - No new business rules or duplicated logic may be introduced.
 
 ## Acceptance Criteria
-- [ ] Management operations are exposed through the existing facade/manager created in Phase 06; no second facade or duplicate entry point exists.
+- [ ] Management operations are exposed through the existing facade/manager created in Phase 01 and extended in Phase 06; no second facade or duplicate entry point exists.
 - [ ] Management API lists comments with approved filters and pagination, including Integer, UUID, and ULID commentable/author keys.
 - [ ] Deleted comments can be listed.
 - [ ] Comments can be counted by status according to the approved scope.
