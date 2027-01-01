@@ -1,0 +1,85 @@
+# Development Status
+
+This file is the factual progress tracker. Update it only after actual repository inspection or completed work.
+
+## Overall
+
+- Current phase: None — planning and specification initialization only.
+- Overall status: Documentation structure and planning specifications are initialized. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
+- Last verified update: 2027-01-01
+
+## Phase status
+
+| Phase | Status | Verification |
+|---|---|---|
+| 01 Foundation & Architecture | Not Started | Not started — planning only |
+| 02 Database & Comment Model | Not Started | Not started — planning only |
+| 03 Author & Eloquent Integration | Not Started | Not started — planning only |
+| 04 Hierarchy Management | Not Started | Not started — planning only |
+| 05 Comment Lifecycle & Moderation | Not Started | Not started — planning only |
+| 06 Query API | Not Started | Not started — planning only |
+| 07 Abuse Protection | Not Started | Not started — planning only |
+| 08 Events & Transactions | Not Started | Not started — planning only |
+| 09 Management API | Not Started | Not started — planning only |
+| 10 Database Compatibility & Quality | Not Started | Not started — planning only |
+| 11 Documentation & Release | Not Started | Not started — planning only |
+
+## Update policy
+
+For each completed task record:
+
+- Date
+- Phase/task
+- Files created/modified
+- Commands actually executed
+- Test and quality-check results
+- Known limitations
+- Commit/reference if available
+
+Never mark a phase complete based on code inspection alone when execution is required. Never claim implementation or tests that do not exist.
+
+## Progress log
+
+### 2027-01-01 — Planning and specification initialization
+
+Status: `Complete` for documentation initialization only. All implementation phases remain `Not Started`.
+
+Files created:
+
+- `AI_GUIDE.md`
+- `README.md` (replaced placeholder)
+- `docs/SPECIFICATION.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DATABASE.md`
+- `docs/PUBLIC_API.md`
+- `docs/DECISIONS.md`
+- `docs/DEVELOPMENT_STATUS.md`
+- `plans/ROADMAP.md`
+- `plans/phases/PHASE_01_FOUNDATION_AND_ARCHITECTURE.md`
+- `plans/phases/PHASE_02_DATABASE_AND_COMMENT_MODEL.md`
+- `plans/phases/PHASE_03_AUTHOR_AND_ELOQUENT_INTEGRATION.md`
+- `plans/phases/PHASE_04_HIERARCHY_MANAGEMENT.md`
+- `plans/phases/PHASE_05_COMMENT_LIFECYCLE_AND_MODERATION.md`
+- `plans/phases/PHASE_06_QUERY_API.md`
+- `plans/phases/PHASE_07_ABUSE_PROTECTION.md`
+- `plans/phases/PHASE_08_EVENTS_AND_TRANSACTIONS.md`
+- `plans/phases/PHASE_09_MANAGEMENT_API.md`
+- `plans/phases/PHASE_10_DATABASE_COMPATIBILITY_AND_QUALITY.md`
+- `plans/phases/PHASE_11_DOCUMENTATION_AND_RELEASE.md`
+
+Commands executed: none beyond repository/document inspection.
+
+Verification notes:
+
+- No PHP source files, migrations, Composer runtime configuration, tests, or releases were created.
+- No tests were run because no implementation or test harness exists.
+- Confirmed requirements, proposed implementation details, and open decisions are separated in `docs/DECISIONS.md`.
+- All 11 phases are initialized as `Not Started`.
+- Open decisions must be resolved before their dependent phases are implemented.
+
+Known limitations:
+
+- No implementation exists.
+- No database engine has been exercised.
+- Package identity and platform baseline are proposed and require approval.
+- Several product/architecture decisions remain open (see `docs/DECISIONS.md`).
