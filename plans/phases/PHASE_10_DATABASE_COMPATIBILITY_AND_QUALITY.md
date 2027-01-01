@@ -30,6 +30,7 @@ Phases 01–09 must be complete. Platform baseline and quality tooling (OD-002) 
 - CI must run a SQLite quality job and a database matrix for MySQL, MariaDB, and PostgreSQL at approved versions.
 - Tests that deliberately trigger database constraint violations must handle PostgreSQL transaction aborts safely (for example with nested savepoints) and still exercise the real constraint.
 - Portable tests must cover schema, indexes, foreign keys, soft deletes, hierarchy traversal, visibility, search, deletion policies, restore/force delete, transactions, after-commit events, and status counts.
+- Verify the approved polymorphic key schema strategy for Integer, UUID, and ULID Commentable and Author keys across all four engines (D-036, OD-010).
 - No test may rely on engine-specific SQL behavior unless isolated and documented.
 - PHPStan/Larastan must pass at the approved level.
 - Laravel Pint must pass.
@@ -41,6 +42,7 @@ Phases 01–09 must be complete. Platform baseline and quality tooling (OD-002) 
 - [ ] Pest suite passes on SQLite, MySQL, MariaDB, and PostgreSQL in CI with recorded evidence.
 - [ ] Migrations run and roll back on all four engines.
 - [ ] Portable tests cover schema constraints, hierarchy, visibility, search, deletion, transactions, and events.
+- [ ] Integer, UUID, and ULID Commentable and Author key support is verified on all four engines.
 - [ ] No hidden engine-specific assumptions remain in production code or tests.
 - [ ] Laravel Pint passes.
 - [ ] PHPStan/Larastan passes at the approved level.

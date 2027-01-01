@@ -41,6 +41,9 @@ This file records decisions already approved. Do not ask the user to reconfirm t
 | D-033 | Do not introduce a mandatory cache layer without a demonstrated requirement. Do not add independent phases for caching, media, metadata, or bulk operations. |
 | D-034 | The approved implementation roadmap consists of exactly 11 phases with explicit dependencies as listed in `plans/ROADMAP.md`. |
 | D-035 | This repository initialization is planning-only. No PHP source, migrations, Composer runtime dependencies, tests, or releases are created. |
+| D-036 | The package must support Integer, UUID, and ULID primary keys for both Commentable and Author models. It must not rely on an integer-only polymorphic schema. The exact database schema and compatibility strategy are evaluated and implemented in the relevant phases. |
+| D-037 | The package must support secure guest comment ownership. The host application is responsible for generating and managing a secure, persistent guest identifier. The package must provide an integration mechanism to receive and use this identifier. |
+| D-038 | The host application is responsible for storing whether comments are open or closed for each Commentable record. The package must provide an extensible contract or resolver to check comment availability. The package must not introduce a dedicated settings table for this purpose. |
 
 ## Proposed implementation details (pending approval)
 
@@ -51,11 +54,11 @@ These are proposals for how to satisfy confirmed decisions. They are not approve
 | P-001 | Package identity follows the reference conventions: Composer name `sohrabazinfar/laravel-comment`, namespace `SohrabAzinfar\Comment`, service provider `CommentServiceProvider`, config file `comment.php`, facade `SohrabAzinfar\Comment\Facades\Comment`. Pending OD-001. |
 | P-002 | Platform baseline follows the reference: PHP 8.4+, Laravel 13+, Pest, PHPStan/Larastan, Laravel Pint, and official database targets MySQL, MariaDB, PostgreSQL, and SQLite. Pending OD-002. |
 | P-003 | Use a pragmatic service-oriented architecture with a fixed internal `Comment` model, `CommentBuilder`, focused services, events, exceptions, and a status enum. No Clean Architecture or DDD layers. |
-| P-004 | Proposed `comments` schema in `docs/DATABASE.md`: polymorphic commentable and author columns, nullable guest fields, `parent_id`, plain-text `content`, `status`, `position`, `edited_at`, optional IP/User-Agent columns, timestamps, and soft deletes. Pending OD-003, OD-005, OD-007, OD-009, OD-010, OD-016, OD-017, OD-021, OD-026. |
+| P-004 | Proposed `comments` schema in `docs/DATABASE.md`: polymorphic commentable and author columns supporting Integer/UUID/ULID keys, nullable guest fields including guest ownership identifier storage, `parent_id`, plain-text `content`, `status`, `position`, `edited_at`, optional IP/User-Agent columns, timestamps, and soft deletes. Pending OD-003, OD-005, OD-007, OD-008, OD-010, OD-016, OD-017, OD-021, OD-026. |
 | P-005 | Proposed event list: vetoable `CommentCreating`, `CommentUpdating`, `CommentDeleting`; after-commit `CommentCreated`, `CommentUpdated`, `CommentDeleted`, `ParentChanged`, `StatusChanged`, `Reordered`. Pending OD-018. |
 | P-006 | Proposed hierarchy details following the reference: nullable self-referencing `parent_id` with `restrictOnDelete`; roots depth `0`; descendants depth-first pre-order ordered by `position` then `id`; breadcrumbs root-to-self inclusive; ordering scoped to commentable and parent; positions normalized to `0..n-1`; iterative PHP traversal with portable queries and no recursive CTEs; restore restores only the targeted comment. Pending OD-017 and OD-023. |
-| P-007 | Proposed availability mechanism: a contract implemented by the commentable model (host-owned persistence), with no package settings table. Pending OD-009. |
-| P-008 | Proposed author mechanism: polymorphic author columns plus guest fields; a `CommentAuthor` contract for resolving the current author name; configurable author model allowlist. Pending OD-007. |
+| P-007 | Availability integration: host-owned storage exposed through an extensible contract or resolver, with no package settings table (confirmed by D-038). Exact contract/resolver shape and default behavior pending OD-009. |
+| P-008 | Proposed author mechanism: polymorphic author columns plus guest fields; a `CommentAuthor` contract for resolving the current author name; configurable author model allowlist; guest ownership identifier integration mechanism (D-037). Pending OD-007 and OD-008. |
 | P-009 | Proposed CAPTCHA mechanism: a `CaptchaVerifier` contract bound by the host; invoked during comment creation when configured; failure raises a domain exception. Pending OD-016. |
 | P-010 | Proposed abuse protection checks run in the creation path; rate limits use a configurable storage strategy; duplicate prevention and reply limits are configurable. Pending OD-016. |
 | P-011 | Proposed query API: `CommentBuilder` extends Eloquent's `Builder`; general queries are unordered unless ordered; tree helpers reuse the hierarchy service; text search uses portable SQL; no external search engine. Pending OD-012 through OD-015. |
@@ -75,15 +78,15 @@ These decisions are missing from the confirmed requirements and must be resolved
 | OD-005 | Maximum-depth semantics and default: whether roots are depth `0` and whether max depth is a depth value or a number of reply levels; whether unlimited is representable. | 01, 04 | Reference uses root depth `0`. Default value not confirmed. |
 | OD-006 | Defaults for guest commenting enabled/disabled and IP/User-Agent collection enabled/disabled. | 01, 03 | Must be explicit in config and validated. |
 | OD-007 | Author model configuration and name resolution: single vs multiple author models, allowlist or contract, how current name is resolved, how author is passed on create, whether mixed author/guest input is rejected, behavior for soft-deleted author accounts. | 03 | Proposed contract in P-008. |
-| OD-008 | Author-owned operation API and identity: how the host supplies the author identity, how guest ownership is established, and whether package methods enforce ownership or only expose status-gated helpers. | 05 | Confirmed rules require pending-only edit/delete; identity mechanism is unresolved. |
-| OD-009 | Comment availability persistence: contract on commentable model vs package-owned polymorphic table vs resolver callback; default when no mechanism is configured; whether closing blocks replies as well as top-level comments. | 03 | Requirement forbids assuming a settings table without justification. Proposed contract in P-007. |
-| OD-010 | Polymorphic key type for `commentable_id` and `author_id`: integer morphs vs string/UUID/ULID-capable columns. | 02 | Reference uses integer morphs and documents the limitation. "Any Eloquent model" may require broader key support. |
+| OD-008 | Guest ownership and author-owned operation integration details: exact guest identifier format/storage, how the host supplies and updates it, how the package validates ownership, the integration contract/resolver shape, and whether package methods enforce ownership or expose status-gated helpers. | 03, 05 | Secure guest ownership is confirmed (D-037): host generates/manages a secure persistent identifier; package provides an integration mechanism to receive/use it. Technical integration details remain open. |
+| OD-009 | Availability integration details: exact contract vs resolver shape, default behavior when no resolver/contract is configured, and how availability is checked for replies and management operations. | 03, 05 | Host-owned storage, extensible contract/resolver, and no dedicated settings table are confirmed (D-038). Technical shape remains open. |
+| OD-010 | Polymorphic key schema strategy for Integer, UUID, and ULID support: column types, indexes, morph maps, and migration strategy across MySQL, MariaDB, PostgreSQL, and SQLite. | 02, 10 | Support for Integer, UUID, and ULID keys is confirmed (D-036); the package must not rely on an integer-only schema. Exact schema and compatibility strategy remain open. |
 | OD-011 | Status transition rules: any-to-any moderation transitions vs a restricted transition matrix; which roles/operations may perform which transitions. | 05 | Host owns authorization; package needs deterministic behavior. |
 | OD-012 | Default query visibility: whether general queries return all statuses or only publicly visible comments; how management queries opt out; whether soft-deleted ancestors hide descendants. | 05, 06 | Public visibility rule is confirmed; default query behavior is not. |
 | OD-013 | Text search semantics: substring vs token matching, case sensitivity, escaping wildcards, multi-word behavior, and portability across four engines. | 06 | No external search engine allowed. |
 | OD-014 | Tree result mode: return shape (nested collections/arrays), ordering, whether non-visible comments are pruned, and pagination semantics. | 06 | Flat mode is also required. |
 | OD-015 | Sorting defaults and tie-breakers for flat and tree modes; which timestamp columns are valid sort keys and default direction. | 06 | Confirmed sortable columns: `created_at`, `updated_at`. |
-| OD-016 | Abuse protection details: rate-limit storage (Laravel RateLimiter/cache vs database count), guest rate-limit identity, duplicate definition and window, reply-limit definition (per comment/author/time), CAPTCHA contract shape and invocation point, failure exception, whether soft-deleted comments count, and all default limits. | 07 | No mandatory external service. No mandatory cache layer without justification. |
+| OD-016 | Abuse protection details: rate-limit storage (Laravel RateLimiter/cache vs database count), guest rate-limit keying using the host-provided guest identifier, duplicate definition and window, reply-limit definition (per comment/author/time), CAPTCHA contract shape and invocation point, failure exception, whether soft-deleted comments count, and all default limits. | 07 | No mandatory external service. No mandatory cache layer without justification. |
 | OD-017 | Deletion and hierarchy edge semantics: whether `restrict`/`promote` consider soft-deleted children; whether force cascade includes trashed descendants; whether restore is allowed with a trashed parent; whether author deletion obeys child policies; max-depth enforcement on move for a whole subtree; parent relation resolving trashed parents. | 04, 05 | Proposed reference-compatible semantics in P-006. |
 | OD-018 | Event list, names, payloads, and granularity: whether restore emits events; whether author-owned and management operations emit the same events; whether move has a vetoable pre-event; cascade event granularity; idempotent no-op rules. | 08 | Must follow Taxonomy architecture and conventions; adaptation requires approval. |
 | OD-019 | Management API details: count scope and filters, listing deleted comments behavior, pagination defaults, whether management methods provide authorization hooks or only delegate to host authorization. | 09 | No UI or auth implementation. |
@@ -101,10 +104,10 @@ These decisions are missing from the confirmed requirements and must be resolved
 
 ### Contradictions and ambiguities found
 
-- Author-owned rules require identifying the author, but the package implements no authentication. The identity mechanism (especially for guests) must be defined (OD-008).
-- Rate limiting and duplicate prevention are "per author", but guests have no account and IP collection is optional. Guest identity must be defined (OD-016).
-- Comment availability must be supported per commentable record, but no persistence mechanism is specified and a settings table must not be assumed (OD-009).
-- The package supports comments on any Eloquent model, but the polymorphic key type is unspecified; integer morphs would exclude models with UUID/ULID keys (OD-010).
+- Author-owned rules require identifying the author, but the package implements no authentication. The host supplies the identity; guest ownership uses the confirmed host-managed secure persistent guest identifier (D-037), while the exact integration API remains open (OD-008).
+- Rate limiting and duplicate prevention are "per author", but guests have no account. Guest rate-limit keying must use the host-provided guest identifier; exact keying and storage remain open (OD-016).
+- Comment availability is confirmed as host-stored and exposed through an extensible contract or resolver with no dedicated settings table (D-038); the exact contract/resolver shape and reply behavior remain open (OD-009, OD-028).
+- The package supports comments on any Eloquent model and must support Integer, UUID, and ULID keys for Commentable and Author models without an integer-only schema (D-036); the exact portable schema/index strategy remains open (OD-010).
 - Public visibility depends on ancestors, while parent status changes do not cascade to children. Visibility must be computed dynamically; default query visibility is unspecified (OD-012).
 - Soft delete is default and restore does not restore descendants, but deletion-policy behavior for soft-deleted children and trashed parents is unspecified (OD-017).
 - Statuses are fixed and transitions are mentioned in Phase 05 scope, but the allowed transition rules are unspecified (OD-011).
@@ -135,7 +138,8 @@ These decisions are missing from the confirmed requirements and must be resolved
 - Soft-deleted ancestors and descendants can create subtle visibility and restore behavior; explicit rules are required.
 - Event after-commit semantics must be tested with real transactions and rollbacks on all engines.
 - Cross-engine search, deletion ordering, and index behavior require CI evidence.
-- Integer morph keys may not satisfy "any Eloquent model" if UUID/ULID models are expected.
+- Mixed Integer, UUID, and ULID polymorphic keys require a portable schema and index strategy; the exact strategy is unresolved.
+- Guest ownership depends on the host reliably generating, persisting, and supplying a secure guest identifier; the package integration API and storage are unresolved.
 - No bulk operations phase exists; adding bulk APIs later would require explicit scope approval.
 
 ### Host versus package responsibilities
@@ -146,7 +150,8 @@ These decisions are missing from the confirmed requirements and must be resolved
 | Comment storage and rules | Owns | Integrates |
 | Commentable models | Supports polymorphically | Owns models and persistence |
 | Author models and display names | Provides contract/resolution | Owns author models and name implementation |
-| Comment availability persistence | Supports via approved mechanism | Owns persistence if contract-based |
+| Comment availability persistence | Provides extensible contract/resolver; no settings table | Owns storage of open/closed state per commentable |
+| Guest ownership identifier | Provides integration mechanism to receive/use identifier | Generates and manages secure persistent guest identifier |
 | CAPTCHA | Provides contract/invocation | Provides driver/service |
 | Notifications | Dispatches events | Implements listeners/notifications |
 | IP/User-Agent capture | Optionally stores | Captures values and owns privacy policy |

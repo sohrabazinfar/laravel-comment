@@ -6,7 +6,7 @@ Deliver abuse protection within the approved scope: rate limits, duplicate preve
 ## Prerequisites
 Read `AI_GUIDE.md`, `docs/SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/PUBLIC_API.md`, `docs/DECISIONS.md`, and `plans/ROADMAP.md`.
 
-Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/guest identity decisions (OD-007, OD-008) must be approved before implementation.
+Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/guest identity decisions (OD-007, OD-008; secure host-managed guest identifier confirmed by D-037) must be approved before implementation.
 
 ## Scope
 - Implement configurable rate limiting per author and time period.
@@ -26,7 +26,7 @@ Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/gu
 - No revisions, media, metadata, reactions, reports, or bulk operations.
 
 ## Detailed Requirements
-- Rate limiting is configurable per author and time period. Identity for registered authors and guests follows OD-016.
+- Rate limiting is configurable per author and time period. Identity for registered authors and guests follows OD-016; guest rate limiting and duplicate prevention use the host-provided secure persistent guest identifier (D-037).
 - Rate-limit storage follows the approved decision; do not introduce a mandatory cache layer without approval.
 - Duplicate comment prevention follows the approved definition and window in OD-016.
 - Reply limits are configurable and follow the approved definition in OD-016 (for example per comment, author, or time period).
@@ -40,6 +40,7 @@ Phases 01–06 must be complete. Abuse-protection details (OD-016) and author/gu
 
 ## Acceptance Criteria
 - [ ] Rate limiting blocks comments beyond the configured limit and allows them after the configured period.
+- [ ] Guest rate limiting and duplicate prevention use the host-provided secure persistent guest identifier.
 - [ ] Duplicate comment prevention blocks duplicates according to the approved definition and window.
 - [ ] Reply limits are enforced according to the approved definition.
 - [ ] CAPTCHA driver is invoked when configured; verification failure blocks persistence with a clear exception.

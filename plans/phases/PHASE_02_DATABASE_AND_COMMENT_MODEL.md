@@ -6,7 +6,7 @@ Deliver the database schema and fixed `Comment` model within the approved scope:
 ## Prerequisites
 Read `AI_GUIDE.md`, `docs/SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/PUBLIC_API.md`, `docs/DECISIONS.md`, and `plans/ROADMAP.md`.
 
-Phase 01 must be complete. Schema-affecting open decisions must be approved before implementation: polymorphic key type (OD-010), soft-delete configurability (OD-021), initial status default (OD-003), content length defaults (OD-004), and any schema details in OD-007/OD-017/OD-026.
+Phase 01 must be complete. Schema-affecting open decisions must be approved before implementation: exact polymorphic key schema strategy for Integer/UUID/ULID (OD-010; support confirmed by D-036), guest identifier storage/integration details (OD-008; guest ownership confirmed by D-037), soft-delete configurability (OD-021), initial status default (OD-003), content length defaults (OD-004), and any schema details in OD-007/OD-017/OD-026.
 
 ## Scope
 - Design and implement the portable `comments` migration from `docs/DATABASE.md`.
@@ -14,6 +14,8 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - Implement the `CommentStatus` enum with the five fixed statuses.
 - Implement casts, SoftDeletes, and relationships: commentable, author, parent, children.
 - Implement guest author data fields and nullable registered-author morph fields.
+- Implement schema support for Integer, UUID, and ULID primary keys for Commentable and Author models without an integer-only polymorphic schema.
+- Implement guest ownership identifier storage/integration fields per the approved OD-008 decision.
 - Implement optional IP/User-Agent columns and `edited_at`.
 - Implement basic persistence service operations: create, find, findOrFail, update.
 - Implement content length validation and configurable initial status.
@@ -38,6 +40,9 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - Content minimum and maximum length must be configurable and validated on create and update.
 - Guest name is required when the comment is a guest comment; guest email is optional; no email verification.
 - Registered author fields are nullable polymorphic columns; no foreign key to an author table.
+- `commentable_id` and `author_id` must support Integer, UUID, and ULID keys. Do not use an integer-only polymorphic schema; the exact column/index strategy follows the approved OD-010 decision.
+- Guest ownership must be supported by storing/receiving the host-generated secure persistent guest identifier per OD-008. The package must not generate or manage the guest identifier itself.
+- Do not add a dedicated settings table for comment availability (D-038).
 - IP address and User-Agent columns are nullable and only populated when collection is enabled.
 - `edited_at` is nullable; no revision table or history is stored.
 - SoftDeletes must work: soft delete, restore, force delete, withTrashed, onlyTrashed.
@@ -51,6 +56,8 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 - [ ] `CommentStatus` contains exactly the five fixed statuses and invalid values are rejected.
 - [ ] `Comment` model supports SoftDeletes, casts, and commentable/author/parent/children relationships.
 - [ ] Guest name/email fields and registered-author morph fields behave as specified.
+- [ ] Schema supports Integer, UUID, and ULID keys for Commentable and Author models according to the approved OD-010 strategy; no integer-only schema is used.
+- [ ] Guest ownership identifier storage/integration is implemented per the approved OD-008 decision.
 - [ ] Optional IP/User-Agent columns are nullable and not populated when collection is disabled.
 - [ ] Basic create/find/update operations validate content length and apply the configured initial status.
 - [ ] Pest tests cover migration, model, enum, soft deletes, and basic persistence.
@@ -60,10 +67,10 @@ Phase 01 must be complete. Schema-affecting open decisions must be approved befo
 ## Constraints
 - Use portable Laravel schema features; no engine-specific features without a fallback.
 - Do not require recursive CTEs or hierarchy extensions.
-- Do not add revision, metadata, report, reaction, media, or settings tables.
+- Do not add revision, metadata, report, reaction, media, or availability settings tables.
 - Do not implement authentication or authorization.
 - Do not add a dependency on `laravel-taxonomy`.
-- Polymorphic key type must follow the approved OD-010 decision.
+- The polymorphic key schema must support Integer, UUID, and ULID keys (D-036) and follow the approved OD-010 strategy; do not use an integer-only schema.
 - Present a planning-only proposal and wait for explicit approval before changing files.
 
 ## Required Agent Procedure

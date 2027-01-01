@@ -6,7 +6,7 @@ Deliver comment lifecycle and moderation within the approved scope: status trans
 ## Prerequisites
 Read `AI_GUIDE.md`, `docs/SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/PUBLIC_API.md`, `docs/DECISIONS.md`, and `plans/ROADMAP.md`.
 
-Phases 01–04 must be complete. Status transitions (OD-011), default query visibility and soft-deleted ancestor behavior (OD-012), author-owned operation identity (OD-008), editing semantics (OD-024), and initial-status behavior (OD-025) must be approved before implementation.
+Phases 01–04 must be complete. Status transitions (OD-011), default query visibility and soft-deleted ancestor behavior (OD-012), author-owned operation and guest ownership integration details (OD-008; secure host-managed guest ownership confirmed by D-037), editing semantics (OD-024), and initial-status behavior (OD-025) must be approved before implementation.
 
 ## Scope
 - Implement fixed statuses and configurable initial status behavior.
@@ -35,6 +35,7 @@ Phases 01–04 must be complete. Status transitions (OD-011), default query visi
 - Changing a parent's status must not change child statuses.
 - Editing validates content length, updates content, and sets `edited_at`; no revision or history is stored. Exact `edited_at` and status-reset semantics follow OD-024.
 - Author-owned edit and delete operations are allowed only when the comment's status is `pending` and the supplied author identity matches the comment author per OD-008.
+- For guest-owned comments, ownership is verified using the host-provided secure persistent guest identifier received through the approved integration mechanism (D-037). The package must not generate or manage the guest identifier itself.
 - Author-owned rules are package behavior rules, not authorization. The host application decides who may perform operations.
 - Management/moderator operations may edit or moderate comments regardless of status, but must obey hierarchy and deletion policies and host authorization.
 - Deletion uses the deletion service and obeys the configured deletion policy. Author deletion policy behavior follows OD-017.
@@ -50,6 +51,7 @@ Phases 01–04 must be complete. Status transitions (OD-011), default query visi
 - [ ] Changing a parent's status does not change child statuses.
 - [ ] Editing updates content, sets `edited_at`, and stores no revision history.
 - [ ] Authors can edit and delete their own comments only while status is `pending`; non-pending or non-owner operations are rejected.
+- [ ] Guest-owned comments can be edited and deleted by their owner through the approved guest identifier integration only while status is `pending`.
 - [ ] Management/moderator operations can edit and moderate comments regardless of status when called through the management path.
 - [ ] Deletion policies, restore, and force delete behave as approved.
 - [ ] Pest tests cover lifecycle, visibility, editing, author-owned rules, moderation, and deletion.

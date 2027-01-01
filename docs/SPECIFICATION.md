@@ -14,6 +14,7 @@ Confirmed boundaries:
 
 - Standalone Laravel Core package.
 - Supports comments on any Eloquent model through polymorphic relationships.
+- Supports Integer, UUID, and ULID primary keys for both Commentable and Author models. The package must not rely on an integer-only polymorphic schema. The exact database schema and compatibility strategy are evaluated and implemented in the relevant phases.
 - No dependency on `laravel-taxonomy`.
 - No UI, frontend, or mandatory admin routes.
 - No authentication or authorization implementation. The host application owns authentication, authorization, policies, and permissions.
@@ -66,12 +67,13 @@ Confirmed requirements:
 - Guest name is required.
 - Guest email is optional.
 - No email verification.
+- Secure guest comment ownership is supported. The host application is responsible for generating and managing a secure, persistent guest identifier. The package provides an integration mechanism to receive and use this identifier.
 - IP and User-Agent collection are optional and configurable.
 - The author's current name is displayed, not a stored name snapshot.
 - If an author account is deleted, comments remain.
 - The host application can display the label `Deleted User` for an unavailable author.
 
-How author models are configured, how current author names are resolved, and how guest identity is represented are unresolved; see `docs/DECISIONS.md`.
+How author models are configured, how current author names are resolved, and the exact guest identifier integration API are unresolved; guest ownership responsibility is confirmed. See `docs/DECISIONS.md`.
 
 ## 6. Author-owned operations
 
@@ -82,7 +84,7 @@ Confirmed requirements:
 - These are package behavior rules, not a replacement for host authorization.
 - The host application remains responsible for deciding who is allowed to perform operations.
 
-The API shape for author-owned operations and how guest ownership is established are unresolved; see `docs/DECISIONS.md`.
+Guest ownership is confirmed: the host application generates and manages a secure, persistent guest identifier, and the package provides an integration mechanism to receive and use it. The exact author-owned operation API and guest identifier integration shape are unresolved; see `docs/DECISIONS.md`.
 
 ## 7. Moderation and management
 
@@ -107,7 +109,7 @@ Confirmed requirements:
 - CAPTCHA integration uses an extensible contract/driver.
 - No mandatory CAPTCHA service dependency.
 
-Exact rate-limit storage, guest identity, duplicate definition, reply-limit definition, CAPTCHA contract shape, and defaults are unresolved; see `docs/DECISIONS.md`.
+Exact rate-limit storage, guest rate-limit identity using the host-provided guest identifier, duplicate definition, reply-limit definition, CAPTCHA contract shape, and defaults are unresolved; see `docs/DECISIONS.md`.
 
 ## 9. Events and transactions
 
@@ -139,9 +141,11 @@ Confirmed requirements:
 
 - The package supports opening and closing comments for individual commentable records.
 - Existing comments remain visible and manageable when commenting is closed.
-- Do not assume a separate settings table or a specific persistence mechanism without architectural justification.
+- The host application is responsible for storing whether comments are open or closed for each Commentable record.
+- The package provides an extensible contract or resolver to check comment availability.
+- The package must not introduce a dedicated settings table for this purpose.
 
-The persistence mechanism and whether closing blocks replies are unresolved; see `docs/DECISIONS.md`.
+The exact contract/resolver shape, default behavior when no resolver is configured, and whether closing blocks replies are unresolved; see `docs/DECISIONS.md`.
 
 ## 12. Explicit exclusions for version one
 

@@ -27,8 +27,9 @@ Prefer Laravel and Eloquent native capabilities. Add an abstraction only when it
 
 - Authentication, authorization, policies, permissions, and access control for every operation.
 - The `User` model or any author model, and author name resolution implementation.
-- Commentable models and their persistence.
-- Persistence of comment availability (subject to OD-009).
+- Generation and management of a secure, persistent guest identifier for guest comment ownership.
+- Commentable models and their persistence, including Integer, UUID, and ULID primary keys.
+- Storage of whether comments are open or closed for each Commentable record.
 - CAPTCHA driver implementation and external service configuration.
 - Notification implementation through event listeners.
 - UI, frontend, routes, controllers, and admin panels.
@@ -55,7 +56,8 @@ src/
 ├── Contracts/
 │   ├── Commentable.php
 │   ├── CommentAuthor.php
-│   └── CaptchaVerifier.php
+│   ├── CaptchaVerifier.php
+│   └── GuestIdentityResolver.php   # proposed; exact shape open (OD-008)
 ├── Enums/
 │   └── CommentStatus.php
 ├── Events/
@@ -92,11 +94,12 @@ This tree is a proposal, not a mandate. Create only directories and classes that
 
 ## Component responsibilities
 
-- `Models/Comment`: fixed internal Eloquent model. Not replaceable through configuration. Holds casts, relationships, soft deletes, and status enum casting.
+- `Models/Comment`: fixed internal Eloquent model. Not replaceable through configuration. Holds casts, relationships, soft deletes, and status enum casting. Supports Integer, UUID, and ULID commentable and author keys through the approved schema strategy.
 - `Enums/CommentStatus`: finite status values `pending`, `approved`, `rejected`, `spam`, `hidden`.
 - `Concerns/HasComments`: optional commentable model trait providing a `comments()` polymorphic relation and convenience entry points. Whether the contract/trait is mandatory is open (OD-022).
-- `Contracts/Commentable`: optional contract for commentable models, including availability behavior if approved (OD-009).
-- `Contracts/CommentAuthor`: resolves the author's current display name and identifies author models (OD-007).
+- `Contracts/Commentable`: optional contract for commentable models, including availability behavior if approved. Availability is host-stored and exposed through an extensible contract or resolver; no package settings table is allowed (D-038). Exact shape is open (OD-009).
+- `Contracts/CommentAuthor`: resolves the author's current display name and identifies author models. Author models may use Integer, UUID, or ULID keys (OD-007).
+- `Contracts/GuestIdentityResolver`: proposed integration mechanism for receiving and using the host-generated secure persistent guest identifier (D-037). Exact contract/resolver shape is open (OD-008).
 - `Contracts/CaptchaVerifier`: host-implemented CAPTCHA driver contract (OD-016).
 - `Services/CommentService`: creation, lookup, and update orchestration; validation; initial status; abuse hooks; transactions.
 - `Services/CommentLifecycleService`: status transitions, moderation operations, visibility rule, editing, and author-owned rules.
@@ -127,14 +130,17 @@ This tree is a proposal, not a mandate. Create only directories and classes that
 - Comments are attached through a polymorphic relation (`commentable_type`, `commentable_id`).
 - A host model may use the package trait to expose `comments()` and convenience methods.
 - The package does not require a specific commentable model class.
+- Commentable models may use Integer, UUID, or ULID primary keys. The package must not rely on an integer-only polymorphic schema; the exact schema strategy is open (OD-010).
 - Whether a contract is required and whether commentable models are allowlisted is open (OD-022).
 
 ### Authors
 
 - Comments may reference a registered author through nullable polymorphic columns and/or guest fields.
 - No mandatory `User` model.
+- Author models may use Integer, UUID, or ULID primary keys. The package must not rely on an integer-only polymorphic schema; the exact schema strategy is open (OD-010).
 - Author display name is resolved from the current author record through a contract; no registered-author name snapshot is stored.
 - Guest name is stored because guests have no account.
+- Secure guest comment ownership is supported: the host application generates and manages a secure, persistent guest identifier, and the package provides an integration mechanism to receive and use it. The exact integration API and storage are open (OD-008).
 - Comments remain when an author account is deleted; the author relation resolves to `null`.
 - Host applications display `Deleted User` when the author is unavailable.
 - Exact author configuration and contract shape are open (OD-007).
@@ -143,7 +149,10 @@ This tree is a proposal, not a mandate. Create only directories and classes that
 
 - Opening and closing comments is a per-commentable-record capability.
 - Existing comments remain visible and manageable when closed.
-- No settings table is assumed. The persistence mechanism is open (OD-009) and must be approved before Phase 03 implementation.
+- The host application stores whether comments are open or closed for each Commentable record.
+- The package provides an extensible contract or resolver to check comment availability.
+- The package must not introduce a dedicated settings table for this purpose (D-038).
+- Exact contract/resolver shape, default behavior when none is configured, and whether closing blocks replies are open (OD-009, OD-028).
 
 ### CAPTCHA
 
@@ -208,10 +217,10 @@ Follow the actual engineering approach used by Laravel Taxonomy:
 ## Abuse protection model
 
 - Abuse checks run during comment creation (and reply creation where applicable).
-- Rate limits are configurable per author and time period.
+- Rate limits are configurable per author and time period. Guest identity uses the host-provided secure persistent guest identifier.
 - Duplicate prevention and reply limits are configurable.
 - CAPTCHA is invoked through the host-provided contract.
-- Storage mechanism for rate limits, guest identity, duplicate definition, and reply-limit definition are open (OD-016).
+- Storage mechanism for rate limits, guest rate-limit keying, duplicate definition, and reply-limit definition are open (OD-016).
 
 ## Extensibility
 
@@ -223,11 +232,11 @@ Follow the actual engineering approach used by Laravel Taxonomy:
 
 The following must be resolved before the dependent phase is implemented:
 
-- Polymorphic key type for commentable and author (OD-010).
-- Comment availability persistence (OD-009).
+- Exact schema strategy for Integer, UUID, and ULID polymorphic keys (OD-010). Support for all three key types is confirmed (D-036); the column/index/migration strategy is not.
+- Exact availability contract/resolver shape and default behavior (OD-009). Host-owned storage, extensible contract/resolver, and no settings table are confirmed (D-038).
 - Author model configuration and current-name resolution (OD-007).
-- Author-owned operation API and guest ownership (OD-008).
-- Guest identity for rate limits and duplicate prevention (OD-016).
+- Exact guest identifier integration API and storage, plus author-owned operation API (OD-008). Secure host-managed guest ownership is confirmed (D-037).
+- Guest rate-limit keying using the host-provided guest identifier (OD-016).
 - Commentable record deletion behavior (OD-026).
 - Default query visibility and management separation (OD-012).
 - Status transition rules (OD-011).
@@ -236,4 +245,4 @@ The following must be resolved before the dependent phase is implemented:
 - Deletion edge cases and cross-commentable moves (OD-017, OD-023).
 - Platform baseline and package identity (OD-001, OD-002).
 
-Performance risk: public visibility requires ancestor status checks. Without a cache layer in version one, tree and visibility queries may require iterative traversal. Indexes must support commentable, parent, status, and sorting access paths. Do not introduce caching without an approved demonstrated requirement.
+Performance risk: public visibility requires ancestor status checks. Without a cache layer in version one, tree and visibility queries may require iterative traversal. Indexes must support commentable, parent, status, and sorting access paths. Mixed Integer, UUID, and ULID polymorphic keys require an approved portable schema and index strategy across all four engines. Do not introduce caching without an approved demonstrated requirement.

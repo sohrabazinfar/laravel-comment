@@ -5,6 +5,7 @@
 ## Confirmed requirements
 
 - Comments are attached to any Eloquent model through polymorphic relationships.
+- Commentable and Author models may use Integer, UUID, or ULID primary keys. The package must not rely on an integer-only polymorphic schema. The exact database schema and compatibility strategy are evaluated and implemented in the relevant phases.
 - Content is plain text only; no HTML or Markdown storage.
 - Content minimum and maximum length are configurable and validated by the package.
 - Comments can be edited; `edited_at` is stored; no revision or edit history is stored.
@@ -16,8 +17,10 @@
 - Restoring a parent does not automatically restore descendants.
 - Authors may be registered models or guests; no mandatory `User` model.
 - Guest name is required; guest email is optional.
+- Secure guest comment ownership is supported. The host application generates and manages a secure, persistent guest identifier; the package provides an integration mechanism to receive and use it.
 - IP and User-Agent collection are optional and configurable.
 - Comments remain when an author account is deleted.
+- Comment availability is stored by the host application; the package provides an extensible contract or resolver and must not introduce a dedicated settings table.
 - No reactions, reports, media, metadata, or revision tables are part of version one.
 
 ## Supported engines
@@ -36,7 +39,7 @@ Not included:
 - No revision or edit-history table.
 - No metadata or custom-fields table.
 - No reactions, likes, dislikes, reports, or media tables.
-- No mandatory settings table for comment availability. Availability persistence is open (OD-009); do not add a table without approval.
+- No dedicated settings table for comment availability. Availability state is stored by the host application and exposed through an extensible contract or resolver (D-038); do not add a table.
 
 ## Proposed `comments` table
 
@@ -44,11 +47,12 @@ Not included:
 |---|---|---|---|
 | `id` | `bigIncrements` | No | Primary key. |
 | `commentable_type` | `string` | No | Morph type for the commented-on model. |
-| `commentable_id` | `unsignedBigInteger` | No | Proposed integer morph key; key type is open (OD-010). |
+| `commentable_id` | TBD by OD-010 | No | Must support Integer, UUID, and ULID commentable keys (D-036); exact column strategy is open. |
 | `author_type` | `string` | Yes | Morph type for a registered author; `null` for guests. |
-| `author_id` | `unsignedBigInteger` | Yes | Proposed integer morph key; key type is open (OD-010). |
+| `author_id` | TBD by OD-010 | Yes | Must support Integer, UUID, and ULID author keys (D-036); exact column strategy is open. |
 | `guest_name` | `string` | Yes | Required for guest comments; `null` for registered authors. |
 | `guest_email` | `string` | Yes | Optional for guests; no verification. |
+| `guest_identifier` | TBD by OD-008 | Yes | Proposed storage for the host-generated secure persistent guest identifier; exact column/storage strategy is open. |
 | `parent_id` | `unsignedBigInteger` | Yes | Self-reference for adjacency-list hierarchy. |
 | `content` | `text` | No | Plain text; length validated in application code. |
 | `status` | `string` | No | One of the five fixed statuses; enum cast in the model. DB default proposal: `pending`; configurable initial status is applied by the package. |
@@ -62,16 +66,17 @@ Not included:
 
 ### Confirmed versus proposed
 
-- Confirmed: polymorphic commentable, plain-text content, fixed statuses, `edited_at`, soft deletes, hierarchy parent, guest name/email, optional IP/User-Agent, author reference.
-- Proposed: exact column types, integer morph keys, `text` for content and user agent, `position` column, DB-level default for status, index set, and constraint strategy.
-- Open: polymorphic key type (OD-010), soft-delete configurability (OD-021), and whether any availability columns/table exist (OD-009).
+- Confirmed: polymorphic commentable, plain-text content, fixed statuses, `edited_at`, soft deletes, hierarchy parent, guest name/email, secure guest ownership via host-managed persistent identifier, optional IP/User-Agent, author reference, Integer/UUID/ULID key support, host-stored availability without a settings table.
+- Proposed: exact column types, `text` for content and user agent, `position` column, DB-level default for status, index set, and constraint strategy.
+- Open: exact polymorphic key schema strategy for Integer/UUID/ULID (OD-010), exact guest identifier storage/integration (OD-008), soft-delete configurability (OD-021), and exact availability contract/resolver shape (OD-009).
 
 ### Author representation
 
 - Registered author: `author_type` and `author_id` are set; guest fields are `null`.
-- Guest author: `author_type` and `author_id` are `null`; `guest_name` is set; `guest_email` is optional.
+- Guest author: `author_type` and `author_id` are `null`; `guest_name` is set; `guest_email` is optional; the host-generated guest identifier is received and used through the approved integration mechanism (OD-008).
 - Mixed author and guest fields should be rejected by validation unless a decision says otherwise (OD-007).
 - No foreign key is defined for `author_id` because authors are polymorphic and author deletion must leave comments intact.
+- Author keys may be Integer, UUID, or ULID; the schema strategy is open (OD-010).
 
 ### Content constraints
 
@@ -107,7 +112,8 @@ Ancestors, descendants, depth, and breadcrumbs are computed through traversal, n
 - `(commentable_type, commentable_id, status)` — status filtering per commentable.
 - `(commentable_type, commentable_id, parent_id)` — children and roots per commentable.
 - `(commentable_type, commentable_id, parent_id, position)` — sibling ordering.
-- `(author_type, author_id)` — author filtering and author-owned lookups.
+- `(author_type, author_id)` — author filtering and author-owned lookups; must support Integer, UUID, and ULID author keys.
+- Guest identifier lookup index — proposed, exact columns depend on OD-008/OD-010.
 - `(parent_id)` — parent/child traversal and FK support.
 - `(status)` — status counts and filters.
 - `(deleted_at)` — soft-delete filters.
@@ -157,12 +163,16 @@ Open deletion questions:
 
 - Availability is per commentable record.
 - Existing comments remain visible and manageable when commenting is closed.
-- No settings table is assumed. Possible mechanisms include a contract implemented by the host model, a package-owned polymorphic table, or a resolver callback; this is open (OD-009) and must be approved before schema changes or Phase 03 implementation.
+- The host application is responsible for storing whether comments are open or closed for each Commentable record.
+- The package provides an extensible contract or resolver to check comment availability.
+- The package must not introduce a dedicated settings table for this purpose (D-038).
+- Exact contract/resolver shape, default behavior when none is configured, and whether closing blocks replies are open (OD-009, OD-028).
 
 ## Migrations
 
 - Migrations must be reversible where feasible.
 - Use portable Laravel schema builder features compatible with MySQL, MariaDB, PostgreSQL, and SQLite.
+- The schema must support Integer, UUID, and ULID primary keys for Commentable and Author models without relying on an integer-only polymorphic schema (D-036). The exact portable schema strategy must be evaluated and approved in Phase 02 (OD-010).
 - Do not require recursive CTEs, window functions, partial indexes, or engine-specific hierarchy extensions.
 - Do not use unsupported column/index features without a fallback.
 - The package migration is registered by the service provider; publishing/running behavior is defined in Phase 01/02 proposals.

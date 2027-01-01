@@ -30,7 +30,7 @@ Phases 01–03 must be complete. Maximum-depth semantics (OD-005), deletion edge
 ## Detailed Requirements
 - Use a single-parent adjacency list through nullable `parent_id`; multiple roots are allowed.
 - A comment has zero or one parent; a parent can have many children.
-- Parent and child must belong to the same commentable unless OD-023 explicitly allows otherwise.
+- Parent and child must belong to the same commentable unless OD-023 explicitly allows otherwise. Commentable scoping must work with Integer, UUID, and ULID commentable keys (D-036).
 - Roots have depth `0`; breadcrumbs are root-to-self inclusive; descendants are depth-first pre-order ordered by `position` then `id`.
 - Traversal must use iterative PHP traversal over portable queries (`where`, `whereIn`, `whereNull`, `orderBy`); do not require recursive CTEs.
 - Ordering is scoped to the commentable and parent, including roots. Positions normalize to `0..n-1` after moves and reorders.
@@ -47,6 +47,7 @@ Phases 01–03 must be complete. Maximum-depth semantics (OD-005), deletion edge
 
 ## Acceptance Criteria
 - [ ] Multiple roots work within a commentable.
+- [ ] Hierarchy operations work with Integer, UUID, and ULID commentable keys.
 - [ ] Each comment has at most one parent.
 - [ ] Cycles are rejected.
 - [ ] Maximum depth is enforced on create and move.

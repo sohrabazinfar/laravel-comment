@@ -28,7 +28,7 @@ Phases 01–10 must be complete. All open decisions affecting public behavior, p
 ## Detailed Requirements
 - Documentation must match implemented behavior exactly.
 - Installation instructions must cover requirements, Composer installation, configuration publishing, migration publishing/running, and any host integration steps.
-- Usage documentation must cover creation, authorship, guest comments, availability, hierarchy, lifecycle, moderation, author-owned operations, abuse protection, queries, management, deletion, restore/force delete, events, and exceptions.
+- Usage documentation must cover creation, authorship, guest comments and guest ownership, availability contract/resolver, Integer/UUID/ULID key support, hierarchy, lifecycle, moderation, author-owned operations, abuse protection, queries, management, deletion, restore/force delete, events, and exceptions.
 - Examples must be executable or clearly marked illustrative and must not introduce core dependencies.
 - The public API review must confirm:
   - No undocumented public API.
@@ -43,6 +43,7 @@ Phases 01–10 must be complete. All open decisions affecting public behavior, p
 
 ## Acceptance Criteria
 - [ ] Documentation matches implemented behavior and the approved public API.
+- [ ] Documentation covers Integer/UUID/ULID key support, host-managed guest ownership, and host-stored availability through the approved contract/resolver with no settings table.
 - [ ] Installation instructions are verified against the actual package setup.
 - [ ] Examples are executable or clearly marked illustrative.
 - [ ] No undocumented public API or imaginary feature claims remain.

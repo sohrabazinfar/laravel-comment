@@ -31,6 +31,7 @@ Phases 01–05 must be complete. Default query visibility (OD-012), text search 
 - General queries are unordered unless the caller orders them.
 - Text search uses portable database queries with escaped wildcards and follows OD-013.
 - Filters must support status, author (registered and guest per approved identity model), commentable type and record, and parent (including roots when parent is `null`).
+- Commentable and author filters must support Integer, UUID, and ULID keys (D-036) according to the approved schema strategy (OD-010).
 - Sorting must support `created_at` and `updated_at` with approved direction and tie-breakers (OD-015).
 - Pagination must support standard Eloquent pagination; tree-mode pagination follows OD-014.
 - Flat mode returns comments as a flat collection/query result.
@@ -44,6 +45,7 @@ Phases 01–05 must be complete. Default query visibility (OD-012), text search 
 - [ ] `CommentBuilder` extends Eloquent's `Builder` and native Eloquent methods work.
 - [ ] Text search matches plain-text content according to the approved semantics.
 - [ ] Filters by status, author, commentable model/record, and parent work.
+- [ ] Commentable and author filters work with Integer, UUID, and ULID keys.
 - [ ] Sorting by `created_at` and `updated_at` works with approved defaults.
 - [ ] Pagination works for flat results and follows the approved tree-mode behavior.
 - [ ] Flat and tree result modes return correct results and ordering.

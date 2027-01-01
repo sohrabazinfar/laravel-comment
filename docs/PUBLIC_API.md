@@ -6,8 +6,9 @@
 
 - Facade: `SohrabAzinfar\Comment\Facades\Comment` (name/namespace pending OD-001).
 - Trait: `SohrabAzinfar\Comment\Concerns\HasComments` for commentable models.
-- Contract: `SohrabAzinfar\Comment\Contracts\Commentable` (optional/mandatory status pending OD-022).
+- Contract: `SohrabAzinfar\Comment\Contracts\Commentable` (optional/mandatory status pending OD-022), including or paired with an extensible availability contract/resolver (exact shape pending OD-009).
 - Author contract: `SohrabAzinfar\Comment\Contracts\CommentAuthor` (pending OD-007).
+- Guest identity integration: proposed contract/resolver for receiving and using the host-generated secure persistent guest identifier (exact shape pending OD-008).
 - CAPTCHA contract: `SohrabAzinfar\Comment\Contracts\CaptchaVerifier` (pending OD-016).
 - Model: `SohrabAzinfar\Comment\Models\Comment` (fixed internal model).
 - Builder: `SohrabAzinfar\Comment\Builders\CommentBuilder` extends Eloquent's `Builder`.
@@ -34,6 +35,7 @@ Notes:
 
 - `comments()` excludes soft-deleted comments by default through Eloquent soft deletes.
 - The author relation resolves to `null` when the author account no longer exists.
+- Commentable and author relations must support Integer, UUID, and ULID primary keys (D-036). Exact polymorphic key handling is pending OD-010.
 - Ancestors, descendants, depth, and breadcrumbs are provided through hierarchy operations, not stored relations.
 - Whether a commentable contract is required is open (OD-022).
 
@@ -64,6 +66,7 @@ Proposed service capabilities:
 Open questions:
 
 - How the author is supplied and how guest vs registered input is validated (OD-007).
+- How the host supplies the secure persistent guest identifier for guest ownership (OD-008).
 - Whether parent validation occurs here or in the hierarchy service (Phase 02/04 boundary).
 - How IP/User-Agent are supplied (OD-020).
 - Whether creation accepts an initial status override (OD-025).
@@ -87,9 +90,9 @@ Proposed `CommentBuilder` capabilities:
 
 | Capability | Proposed shape |
 |---|---|
-| Commentable filter | `whereCommentable(Model\|string $type, int\|string|null $id = null)` |
+| Commentable filter | `whereCommentable(Model\|string $type, int\|string|null $id = null)` supporting Integer, UUID, and ULID keys |
 | Status filter | `whereStatus(CommentStatus\|string $status)` |
-| Author filter | `whereAuthor(Model\|string $type, int\|string|null $id = null)` / guest filter |
+| Author filter | `whereAuthor(Model\|string $type, int\|string|null $id = null)` / guest filter, supporting Integer, UUID, and ULID author keys |
 | Parent filter | `whereParent(Comment\|int\|string|null $parent)` |
 | Text search | `search(string $term)` |
 | Public visibility | `visible()` or equivalent approved scope |
@@ -151,7 +154,7 @@ Proposed rules:
 - Authors may edit or delete their own comments only while status is `pending`.
 - These are package behavior rules, not a replacement for host authorization.
 - The host application decides who is allowed to perform operations and supplies the author identity.
-- How guest ownership is established is open (OD-008).
+- Secure guest ownership is confirmed: the host generates and manages a secure, persistent guest identifier, and the package provides an integration mechanism to receive and use it (D-037). The exact identifier format, storage, and author-owned API shape are open (OD-008).
 - Whether author deletion obeys child deletion policies is open (OD-017).
 
 ## Hierarchy operations (proposed)
@@ -227,24 +230,30 @@ Proposed rules:
 - CAPTCHA through `CaptchaVerifier` contract/driver.
 - No mandatory external CAPTCHA service.
 - Abuse checks run during comment creation (and reply creation where applicable).
+- Guest rate limiting and duplicate prevention use the host-provided secure persistent guest identifier (D-037).
 
-Open questions: rate-limit storage, guest identity, duplicate definition, reply-limit definition, CAPTCHA contract shape and failure behavior, and defaults (OD-016).
+Open questions: rate-limit storage, guest rate-limit keying, duplicate definition, reply-limit definition, CAPTCHA contract shape and failure behavior, and defaults (OD-016).
 
 ## Comment availability (proposed)
 
+Availability state is stored by the host application. The package provides an extensible contract or resolver to check availability and must not introduce a dedicated settings table (D-038). The exact contract/resolver shape is open (OD-009).
+
 ```php
-// Illustrative only; persistence mechanism is open (OD-009).
-$availability->openComments($post);
-$availability->closeComments($post);
-$availability->commentsAreOpen($post);
+// Illustrative only; exact contract/resolver shape is open (OD-009).
+interface CommentAvailabilityResolver
+{
+    public function commentsAreOpen(Model $commentable): bool;
+}
 ```
 
 Proposed rules:
 
 - Availability is per commentable record.
+- The host application owns persistence of open/closed state.
+- The package checks availability through the approved contract/resolver.
 - Existing comments remain visible and manageable when closed.
-- Whether closing blocks replies is open (OD-009).
-- No settings table or persistence mechanism is assumed without approval.
+- Whether closing blocks replies is open (OD-009/OD-028).
+- No settings table or package-owned availability persistence is allowed.
 
 ## Authors and display names (proposed)
 
@@ -260,9 +269,11 @@ Proposed rules:
 
 - Registered author names are resolved from the current author record, not a stored snapshot.
 - Guest names are stored because guests have no account.
+- Secure guest ownership uses a host-generated, host-managed, secure persistent guest identifier received through the package integration mechanism (D-037).
 - If an author account is deleted, comments remain and the author relation resolves to `null`.
 - The host application can display `Deleted User` for an unavailable author.
-- How multiple author models are configured is open (OD-007).
+- Author models may use Integer, UUID, or ULID primary keys (D-036).
+- How multiple author models are configured and the exact guest identifier integration API are open (OD-007, OD-008).
 
 ## Events (proposed)
 

@@ -5,7 +5,7 @@ This file is the factual progress tracker. Update it only after actual repositor
 ## Overall
 
 - Current phase: None — planning and specification initialization only.
-- Overall status: Documentation structure and planning specifications are initialized. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
+- Overall status: Documentation structure and planning specifications are initialized and reviewed. Confirmed decisions D-036, D-037, and D-038 have been incorporated. No PHP source, migrations, tests, Composer runtime configuration, or releases exist. No phase has been started.
 - Last verified update: 2027-01-01
 
 ## Phase status
@@ -83,3 +83,42 @@ Known limitations:
 - No database engine has been exercised.
 - Package identity and platform baseline are proposed and require approval.
 - Several product/architecture decisions remain open (see `docs/DECISIONS.md`).
+
+### 2027-01-01 — Planning documentation review
+
+Status: `Complete` for documentation review only. All implementation phases remain `Not Started`.
+
+Confirmed decisions incorporated:
+
+- D-036: Integer, UUID, and ULID primary key support for Commentable and Author models; no integer-only polymorphic schema.
+- D-037: Secure guest comment ownership with a host-generated, host-managed persistent guest identifier and a package integration mechanism.
+- D-038: Host-owned comment availability storage with an extensible package contract/resolver and no dedicated settings table.
+
+Files modified:
+
+- `README.md`
+- `docs/SPECIFICATION.md`
+- `docs/ARCHITECTURE.md`
+- `docs/DATABASE.md`
+- `docs/PUBLIC_API.md`
+- `docs/DECISIONS.md`
+- `docs/DEVELOPMENT_STATUS.md`
+- `plans/phases/PHASE_02_DATABASE_AND_COMMENT_MODEL.md`
+- `plans/phases/PHASE_03_AUTHOR_AND_ELOQUENT_INTEGRATION.md`
+- `plans/phases/PHASE_04_HIERARCHY_MANAGEMENT.md`
+- `plans/phases/PHASE_05_COMMENT_LIFECYCLE_AND_MODERATION.md`
+- `plans/phases/PHASE_06_QUERY_API.md`
+- `plans/phases/PHASE_07_ABUSE_PROTECTION.md`
+- `plans/phases/PHASE_09_MANAGEMENT_API.md`
+- `plans/phases/PHASE_10_DATABASE_COMPATIBILITY_AND_QUALITY.md`
+- `plans/phases/PHASE_11_DOCUMENTATION_AND_RELEASE.md`
+
+Commands executed: repository/document inspection only.
+
+Verification notes:
+
+- Documentation and planning changes only.
+- No PHP code, migrations, tests, or runtime implementations were created or modified.
+- The 11-phase roadmap and phase dependencies are unchanged.
+- Remaining technical implementation details are recorded as open decisions (OD-008, OD-009, OD-010, OD-016, OD-028) rather than confirmed decisions.
+- All phases remain `Not Started`.

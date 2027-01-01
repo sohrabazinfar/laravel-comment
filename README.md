@@ -8,6 +8,7 @@ A standalone Laravel Core package for polymorphic, plain-text comments on any El
 ## Planned capabilities
 
 - Comments on any Eloquent model through polymorphic relationships.
+- Integer, UUID, and ULID primary key support for Commentable and Author models; no integer-only polymorphic schema.
 - Plain-text content only, with configurable minimum and maximum length.
 - Fixed statuses: `pending`, `approved`, `rejected`, `spam`, `hidden`; configurable initial status.
 - Public visibility requiring an approved comment and approved ancestors throughout its hierarchy.
@@ -15,17 +16,20 @@ A standalone Laravel Core package for polymorphic, plain-text comments on any El
 - Adjacency-list nested replies following the hierarchy engineering approach used by Laravel Taxonomy: parent/children, roots, ancestors, descendants, depth, breadcrumbs, moving, reordering, cycle prevention, and configurable maximum depth.
 - Deletion policies `restrict` (default), `cascade`, and `promote`, with soft deletes, restore, and force delete.
 - Registered authors, guests, and configurable author models without a mandatory `User` model.
+- Secure guest comment ownership using a host-generated, host-managed persistent guest identifier received through a package integration mechanism.
 - Host-owned authentication, authorization, policies, and permissions.
 - Management API for listing, editing, moderating, deleting, restoring, force-deleting, and counting comments, including deleted comments.
 - Abuse protection: configurable rate limits, duplicate prevention, reply limits, and an extensible CAPTCHA contract with no mandatory external service.
 - Query API: text search, filters, sorting, pagination, and flat/tree result modes.
 - Vetoable pre-operation events and after-commit post-operation events.
-- Opening and closing comments for individual commentable records.
+- Opening and closing comments for individual commentable records. The host stores availability; the package provides an extensible contract or resolver and no dedicated settings table.
 - Official database targets: MySQL, MariaDB, PostgreSQL, and SQLite.
 
 ## Independence and boundaries
 
 - `laravel-comment` is independent of `laravel-taxonomy` at runtime.
+- Commentable and author models may use Integer, UUID, or ULID primary keys.
+- Host applications own guest identifier generation/management and comment availability storage.
 - No UI, frontend, or mandatory admin routes.
 - No authentication or authorization implementation.
 - No notifications implementation; host applications use event listeners.

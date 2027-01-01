@@ -25,7 +25,7 @@ Phases 01–08 must be complete. Management API details (OD-019) and bulk-operat
 - No changes to author-owned rules or lifecycle semantics beyond composing existing services.
 
 ## Detailed Requirements
-- Management listing must support filters by status, author, commentable model/record, parent, and text search, plus pagination, using the Phase 06 query API.
+- Management listing must support filters by status, author, commentable model/record, parent, and text search, plus pagination, using the Phase 06 query API. Commentable and author filters must support Integer, UUID, and ULID keys (D-036).
 - Deleted comments must be listable using `withTrashed()`/`onlyTrashed()` behavior.
 - Status counts must be accurate and scoped according to OD-019.
 - Management editing and moderation may operate on comments regardless of author status rules, subject to host authorization.
@@ -37,7 +37,7 @@ Phases 01–08 must be complete. Management API details (OD-019) and bulk-operat
 - No new business rules or duplicated logic may be introduced.
 
 ## Acceptance Criteria
-- [ ] Management API lists comments with approved filters and pagination.
+- [ ] Management API lists comments with approved filters and pagination, including Integer, UUID, and ULID commentable/author keys.
 - [ ] Deleted comments can be listed.
 - [ ] Comments can be counted by status according to the approved scope.
 - [ ] Management can edit and moderate comments regardless of status.
